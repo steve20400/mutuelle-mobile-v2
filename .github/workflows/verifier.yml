@@ -1,8 +1,7 @@
 name: Verifier l'application
 
 # A chaque poussee : types TypeScript, regles ESLint et assemblage complet du bundle
-# (export web), sans construire l'APK. Le bundle web est publie en artefact pour
-# pouvoir tester l'application dans un navigateur.
+# JavaScript Android (quelques minutes), sans construire l'APK.
 
 on:
   push:
@@ -37,12 +36,5 @@ jobs:
       - name: Verifier les regles ESLint
         run: npx expo lint
 
-      - name: Assembler le bundle (export web)
-        run: npx expo export --platform web --output-dir dist
-
-      - name: Publier le bundle web en artefact
-        uses: actions/upload-artifact@v4
-        with:
-          name: mutuelle-web-${{ github.sha }}
-          path: dist
-          retention-days: 14
+      - name: Assembler le bundle Android
+        run: npx expo export --platform android --output-dir dist

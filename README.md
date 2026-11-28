@@ -51,7 +51,7 @@ ce qui permet d'activer `SECURITE_JWT_OBLIGATOIRE` côté back-end sans modifier
 ## Intégration continue
 
 - `verifier.yml` : à chaque poussée, types TypeScript, ESLint et assemblage du
-  bundle (export web, publié en artefact).
+  bundle JavaScript Android.
 - `build-apk.yml` : APK Android en artefact, sur `main`, les branches `refonte/*`
   et chaque étiquette `v*`.
 
