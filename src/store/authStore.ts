@@ -78,8 +78,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const actuelle = get().session;
     if (!actuelle || actuelle.membre.id !== membre.id) return;
     const session: Session = { ...actuelle, membre };
-    await memoriser(session);
+    // L'état d'abord : les gardes de navigation lisent la session sans attendre l'écriture sur disque.
     set({ session });
+    await memoriser(session);
   },
 
   logout: async () => {

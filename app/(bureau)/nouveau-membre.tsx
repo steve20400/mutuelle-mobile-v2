@@ -97,7 +97,7 @@ export default function NouveauMembreEcran() {
             <View style={{ flex: 1 }}>
               <Text style={styles.interrupteurTitre}>Inscription déjà payée</Text>
               <Text style={styles.interrupteurAide}>
-                Cochez seulement si le membre a déjà réglé son droit d'inscription en main propre.
+                Cochez seulement si le membre a déjà réglé son droit d’inscription en main propre.
               </Text>
             </View>
             <Switch

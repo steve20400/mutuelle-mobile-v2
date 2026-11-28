@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, Animated } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToastStore, type Toast } from '@/src/store/toastStore';
-import { COLORS } from '@/src/constants';
 
 const TOAST_COLORS: Record<Toast['type'], { bg: string; text: string; border: string }> = {
   success: { bg: '#ECFDF5', text: '#065F46', border: '#10B981' },
