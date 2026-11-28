@@ -9,7 +9,7 @@ import { useAuthStore } from '@/src/store/authStore';
  * 'inactive' (iOS only — notification centre, control centre) is intentionally
  * ignored so that a quick swipe-down and back does not trigger the lock.
  *
- * Must be called inside app/(app)/_layout so it only runs while the user is
+ * Called once in app/_layout; it only locks while the user is
  * authenticated and inside the protected area.
  */
 export function useAppLock() {

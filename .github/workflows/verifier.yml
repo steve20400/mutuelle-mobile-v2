@@ -1,0 +1,48 @@
+name: Verifier l'application
+
+# A chaque poussee : types TypeScript, regles ESLint et assemblage complet du bundle
+# (export web), sans construire l'APK. Le bundle web est publie en artefact pour
+# pouvoir tester l'application dans un navigateur.
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore:
+      - "**.md"
+  pull_request:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://mutuelle-back-v2.onrender.com' }}
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Verifier les types
+        run: npx tsc --noEmit
+
+      - name: Verifier les regles ESLint
+        run: npx expo lint
+
+      - name: Assembler le bundle (export web)
+        run: npx expo export --platform web --output-dir dist
+
+      - name: Publier le bundle web en artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutuelle-web-${{ github.sha }}
+          path: dist
+          retention-days: 14

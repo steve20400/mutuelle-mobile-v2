@@ -1,6 +1,6 @@
 import { QueryClient, QueryCache, MutationCache } from '@tanstack/react-query';
 import { useToastStore } from '@/src/store/toastStore';
-import type { ApiError } from '@/src/types';
+import type { ApiError } from '@/src/api/client';
 
 function isApiError(error: unknown): error is ApiError {
   return (
@@ -30,7 +30,7 @@ function handleError(error: unknown) {
     showError('Une erreur inattendue est survenue');
     return;
   }
-  // status 0 → erreur réseau, gérée par le NetworkBanner (apiClient.ts)
+  // status 0 → erreur réseau, gérée par le NetworkBanner (src/api/client.ts)
   if (error.status === 0) return;
   // 401 → géré par le refresh token silencieusement
   if (error.status === 401) return;
@@ -45,7 +45,11 @@ export function createQueryClient(): QueryClient {
       onError: handleError,
     }),
     mutationCache: new MutationCache({
-      onError: handleError,
+      // Une action qui affiche déjà son erreur dans l'écran (meta.erreurLocale) n'a pas de toast en plus.
+      onError: (error, _variables, _contexte, mutation) => {
+        if (mutation.meta?.erreurLocale) return;
+        handleError(error);
+      },
     }),
     defaultOptions: {
       queries: {

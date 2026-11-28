@@ -1,114 +1,144 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
+  Text,
   TouchableOpacity,
+  View,
 } from 'react-native';
-import { useForm, Controller } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Input } from '@/src/components/ui';
-import { useLogin } from '@/src/hooks/useAuth';
-import { COLORS, APP_NAME } from '@/src/constants';
+import { Encart, Segments } from '@/src/components/kit';
+import { APP_NAME, COLORS } from '@/src/constants';
+import { useConnexion } from '@/src/hooks/useAuth';
+import { messageErreur } from '@/src/api/client';
+import type { TypeCompte } from '@/src/store/authStore';
 
-const schema = z.object({
-  email: z.string().email('Email invalide'),
-  password: z.string().min(6, 'Mot de passe requis (min 6 caracteres)'),
-});
-
-type FormData = z.infer<typeof schema>;
+const TEXTES: Record<TypeCompte, { champ: string; exemple: string; aide: string }> = {
+  membre: {
+    champ: 'Adresse courriel',
+    exemple: 'prenom.nom@exemple.com',
+    aide: 'Première connexion : utilisez le mot de passe provisoire remis par le secrétaire général.',
+  },
+  bureau: {
+    champ: 'Identifiant du poste',
+    exemple: 'tresorier@mutuelle.cm',
+    aide: 'Réservé au secrétaire général, au trésorier, au président et au commissaire aux comptes.',
+  },
+};
 
 export default function LoginScreen() {
-  const { mutate: login, isPending } = useLogin();
-  const [showPassword, setShowPassword] = useState(false);
+  const connexion = useConnexion();
+  const [type, setType] = useState<TypeCompte>('membre');
+  const [login, setLogin] = useState('');
+  const [motDePasse, setMotDePasse] = useState('');
+  const [voir, setVoir] = useState(false);
+  const [erreurs, setErreurs] = useState<{ login?: string; motDePasse?: string }>({});
+  const [lent, setLent] = useState(false);
 
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormData>({
-    resolver: zodResolver(schema),
-    defaultValues: { email: '', password: '' },
-  });
+  // Au-delà de 6 secondes, on explique que le serveur gratuit se réveille.
+  useEffect(() => {
+    if (!connexion.isPending) {
+      setLent(false);
+      return;
+    }
+    const minuterie = setTimeout(() => setLent(true), 6000);
+    return () => clearTimeout(minuterie);
+  }, [connexion.isPending]);
 
-  const onSubmit = (data: FormData) => login(data);
+  const textes = TEXTES[type];
+
+  const valider = () => {
+    const nouvelles: typeof erreurs = {};
+    if (!login.trim()) nouvelles.login = `Saisissez votre ${textes.champ.toLowerCase()}.`;
+    else if (type === 'membre' && !/^\S+@\S+\.\S+$/.test(login.trim())) {
+      nouvelles.login = 'Adresse courriel invalide (exemple : prenom.nom@exemple.com).';
+    }
+    if (!motDePasse) nouvelles.motDePasse = 'Saisissez votre mot de passe.';
+    setErreurs(nouvelles);
+    if (Object.keys(nouvelles).length === 0) {
+      connexion.mutate({ type, login, motDePasse });
+    }
+  };
+
+  const changerType = (nouveau: TypeCompte) => {
+    setType(nouveau);
+    setErreurs({});
+    connexion.reset();
+  };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
-      >
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={styles.logoContainer}>
+          <View style={styles.logo}>
             <Text style={styles.logoText}>M</Text>
           </View>
           <Text style={styles.appName}>{APP_NAME}</Text>
-          <Text style={styles.subtitle}>Application de gestion de la mutuelle</Text>
+          <Text style={styles.subtitle}>Épargne, solidarité et emprunts entre membres</Text>
         </View>
 
         <View style={styles.form}>
           <Text style={styles.title}>Connexion</Text>
 
-          <Controller
-            control={control}
-            name="email"
-            render={({ field: { onChange, value } }) => (
-              <Input
-                label="Email"
-                placeholder="votre@email.com"
-                keyboardType="email-address"
-                autoComplete="email"
-                value={value}
-                onChangeText={onChange}
-                error={errors.email?.message}
-              />
-            )}
+          <Segments<TypeCompte>
+            options={[
+              { cle: 'membre', libelle: 'Je suis membre' },
+              { cle: 'bureau', libelle: 'Je suis au bureau' },
+            ]}
+            valeur={type}
+            onChange={changerType}
           />
 
-          <Controller
-            control={control}
-            name="password"
-            render={({ field: { onChange, value } }) => (
-              <Input
-                label="Mot de passe"
-                placeholder="••••••••"
-                secureTextEntry={!showPassword}
-                value={value}
-                onChangeText={onChange}
-                error={errors.password?.message}
-                rightIcon={
-                  <TouchableOpacity onPress={() => setShowPassword((v) => !v)} activeOpacity={0.7}>
-                    <Ionicons
-                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                      size={20}
-                      color={COLORS.gray[400]}
-                    />
-                  </TouchableOpacity>
-                }
-              />
-            )}
+          <Input
+            label={textes.champ}
+            placeholder={textes.exemple}
+            keyboardType="email-address"
+            autoComplete={type === 'membre' ? 'email' : 'username'}
+            autoCorrect={false}
+            value={login}
+            onChangeText={setLogin}
+            error={erreurs.login}
+            returnKeyType="next"
           />
 
-          <Button
-            label="Se connecter"
-            onPress={handleSubmit(onSubmit)}
-            isLoading={isPending}
-            style={{ marginTop: 8 }}
+          <Input
+            label="Mot de passe"
+            placeholder="Votre mot de passe"
+            secureTextEntry={!voir}
+            autoComplete="password"
+            value={motDePasse}
+            onChangeText={setMotDePasse}
+            error={erreurs.motDePasse}
+            returnKeyType="go"
+            onSubmitEditing={valider}
+            rightIcon={
+              <TouchableOpacity
+                onPress={() => setVoir((v) => !v)}
+                accessibilityRole="button"
+                accessibilityLabel={voir ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              >
+                <Ionicons name={voir ? 'eye-off-outline' : 'eye-outline'} size={20} color={COLORS.gray[400]} />
+              </TouchableOpacity>
+            }
           />
+
+          {connexion.isError ? (
+            <Encart ton="erreur" texte={messageErreur(connexion.error)} />
+          ) : null}
+          {lent ? (
+            <Encart
+              ton="attention"
+              texte="Le serveur se réveille (hébergement gratuit). La première connexion peut prendre jusqu'à une minute."
+            />
+          ) : null}
+
+          <Button label="Se connecter" onPress={valider} isLoading={connexion.isPending} />
+
+          <Text style={styles.aide}>{textes.aide}</Text>
         </View>
-
-        <Text style={styles.footer}>
-          Acces reserve aux membres et administrateurs de la mutuelle.
-        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -120,10 +150,13 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray[50],
     padding: 24,
     justifyContent: 'center',
-    gap: 32,
+    gap: 28,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
   },
   header: { alignItems: 'center', gap: 8 },
-  logoContainer: {
+  logo: {
     width: 72,
     height: 72,
     borderRadius: 20,
@@ -135,6 +168,6 @@ const styles = StyleSheet.create({
   appName: { fontSize: 24, fontWeight: '800', color: COLORS.primary },
   subtitle: { fontSize: 13, color: COLORS.gray[500], textAlign: 'center' },
   form: { gap: 16 },
-  title: { fontSize: 20, fontWeight: '700', color: COLORS.gray[900], marginBottom: 4 },
-  footer: { fontSize: 12, color: COLORS.gray[400], textAlign: 'center' },
+  title: { fontSize: 20, fontWeight: '700', color: COLORS.gray[900] },
+  aide: { fontSize: 12, color: COLORS.gray[500], textAlign: 'center', lineHeight: 18 },
 });
