@@ -87,6 +87,39 @@ async function renouvelerJeton(): Promise<string | null> {
   return renouvellementEnCours;
 }
 
+// ─── Réveil du serveur ───────────────────────────────────────────────────────
+// L'hébergement gratuit endort le serveur après 15 minutes sans requête ; son
+// redémarrage dépasse parfois deux minutes. Avant une connexion, on attend qu'il
+// réponde au lieu d'échouer au bout du délai normal d'une requête.
+const DUREE_MAX_REVEIL_MS = 180_000;
+
+export async function reveillerServeur(): Promise<void> {
+  const debut = Date.now();
+  while (Date.now() - debut < DUREE_MAX_REVEIL_MS) {
+    const controleur = new AbortController();
+    const minuterie = setTimeout(() => controleur.abort(), 25_000);
+    try {
+      const reponse = await fetch(`${API_BASE_URL}/api/hello`, { signal: controleur.signal });
+      if (reponse.ok) return;
+    } catch {
+      // serveur encore endormi ou réseau coupé : on réessaie
+    } finally {
+      clearTimeout(minuterie);
+    }
+    await new Promise((resoudre) => setTimeout(resoudre, 4_000));
+  }
+  throw new ApiError(
+    0,
+    'REVEIL',
+    "Le serveur ne s'est pas réveillé après 3 minutes. Vérifiez votre connexion, puis réessayez."
+  );
+}
+
+/** Réveil discret dès l'ouverture de l'application, pendant que l'utilisateur saisit son code. */
+export function amorcerReveil(): void {
+  fetch(`${API_BASE_URL}/api/hello`).catch(() => undefined);
+}
+
 // ─── Messages par défaut ─────────────────────────────────────────────────────
 function messageParDefaut(status: number): string {
   if (status === 400) return 'Données refusées par le serveur. Vérifiez les champs saisis.';

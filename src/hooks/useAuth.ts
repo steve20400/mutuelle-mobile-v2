@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { api } from '@/src/api/services';
+import { reveillerServeur } from '@/src/api/client';
 import { clearPIN } from '@/src/hooks/usePIN';
 import { useAuthStore, type TypeCompte } from '@/src/store/authStore';
 
@@ -21,6 +22,7 @@ export function useConnexion() {
     meta: { erreurLocale: true },
     mutationFn: async ({ type, login, motDePasse }: Identifiants) => {
       const identifiant = login.trim();
+      await reveillerServeur();
       if (type === 'membre') {
         await connecterMembre(await api.auth.connexionMembre(identifiant.toLowerCase(), motDePasse));
       } else {

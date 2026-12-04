@@ -131,7 +131,8 @@ export default function LoginScreen() {
           {lent ? (
             <Encart
               ton="attention"
-              texte="Le serveur se réveille (hébergement gratuit). La première connexion peut prendre jusqu'à une minute."
+              titre="Le serveur se réveille"
+              texte="Il s'endort après 15 minutes sans visite (hébergement gratuit). Le réveil peut prendre jusqu'à 2 minutes : gardez l'application ouverte, la connexion se fera toute seule."
             />
           ) : null}
 

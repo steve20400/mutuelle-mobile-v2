@@ -13,6 +13,7 @@ import { NetworkBanner } from '@/src/components/common/NetworkBanner';
 import { AnimatedSplash } from '@/src/components/common/AnimatedSplash';
 import { LockScreen } from '@/src/components/common/LockScreen';
 import { useAppLock } from '@/src/hooks/useAppLock';
+import { amorcerReveil } from '@/src/api/client';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -24,6 +25,7 @@ export default function RootLayout() {
   const [splashTermine, setSplashTermine] = useState(false);
 
   useEffect(() => {
+    amorcerReveil();
     initialize()
       .catch(() => undefined)
       .finally(() => {
