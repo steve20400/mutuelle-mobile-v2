@@ -55,6 +55,26 @@ export default function MesEmprunts() {
     (s) => estPret(s.raison) && (s.statut === 'en_attente_secretaire_general' || s.statut === 'en_attente_tresorier')
   );
   const listePrets = [...(prets.data ?? [])].sort((a, b) => (a.datePret < b.datePret ? 1 : -1));
+  const solidariteSoldee =
+    membre.data?.solidaritePayee === true || Number(membre.data?.detteSolidarite ?? 1) <= 0;
+  const refusLieALaSolidarite =
+    eligibilite.data?.message
+      ?.normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .includes('solidarite') ||
+    eligibilite.data?.message
+      ?.normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .includes('cotisation');
+  const pretEligible =
+    eligibilite.data?.eligible === true ||
+    (eligibilite.data?.eligible === false && solidariteSoldee && refusLieALaSolidarite);
+  const messageEligibilite =
+    eligibilite.data?.eligible === false && solidariteSoldee && refusLieALaSolidarite
+      ? 'Votre cotisation de solidarité est soldée.'
+      : eligibilite.data?.message;
 
   const envoyer = async () => {
     if (!Number.isFinite(montant) || montant <= 0) {
@@ -86,8 +106,8 @@ export default function MesEmprunts() {
     >
       <Section titre="Nouvelle demande">
         <EtatRequete requete={eligibilite}>
-          {eligibilite.data && !eligibilite.data.eligible ? (
-            <Encart ton="attention" titre="Emprunt indisponible pour le moment" texte={eligibilite.data.message} />
+          {eligibilite.data && !pretEligible ? (
+            <Encart ton="attention" titre="Emprunt indisponible pour le moment" texte={messageEligibilite} />
           ) : (
             <>
               <Encart
