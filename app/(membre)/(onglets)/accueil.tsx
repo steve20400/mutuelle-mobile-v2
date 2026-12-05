@@ -3,7 +3,8 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/src/components/ui';
-import { Ecran, Encart, EtatRequete, Grille, Ligne, Section, Tuile, Vide } from '@/src/components/kit';
+import { Ecran, Encart, Grille, Ligne, Section, Tuile, Vide } from '@/src/components/kit';
+import { SkeletonGroupe, SkeletonLine } from '@/src/components/common/Loader';
 import { COLORS } from '@/src/constants';
 import {
   useExerciceEnCours,
@@ -25,6 +26,7 @@ import {
   type Pastille,
 } from '@/src/utils/libelles';
 import { formatCurrency, formatDate } from '@/src/utils/format';
+import { messageErreur } from '@/src/api/client';
 
 type Icone = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -48,6 +50,10 @@ export default function AccueilMembre() {
   const exercice = useExerciceEnCours();
 
   const fiche = membre.data;
+  const chargementFiche = membre.isLoading;
+  const chargementSolde = membre.isLoading && solde.isLoading;
+  const chargementOperations = versements.isLoading || sorties.isLoading;
+
   const aConfirmer = (sorties.data ?? []).filter(
     (s) => s.statut === 'accepte_par_sg_accepte_par_tr' && !estPret(s.raison)
   );
@@ -91,101 +97,122 @@ export default function AccueilMembre() {
       sousTitre={exercice.data ? `Exercice ouvert depuis le ${formatDate(exercice.data.dateOuverture)}` : undefined}
       actualiser={[membre.refetch, solde.refetch, versements.refetch, sorties.refetch, prets.refetch, exercice.refetch]}
     >
-      <EtatRequete requete={membre}>
-        <Card style={styles.solde}>
-          <Text style={styles.soldeLibelle}>Mon solde (épargne + intérêts)</Text>
+      {membre.isError ? (
+        <Encart
+          ton="erreur"
+          titre="Chargement impossible"
+          texte={messageErreur(membre.error)}
+          action={{ libelle: 'Réessayer', onPress: () => void membre.refetch() }}
+        />
+      ) : null}
+
+      <Card style={styles.solde}>
+        <Text style={styles.soldeLibelle}>Mon solde (épargne + intérêts)</Text>
+        {chargementSolde ? (
+          <SkeletonLine width={190} height={34} style={{ backgroundColor: 'rgba(255,255,255,0.25)', marginVertical: 2 }} />
+        ) : (
           <Text style={styles.soldeValeur}>{formatCurrency(solde.data?.soldeTotal ?? fiche?.epargne)}</Text>
-          <Text style={styles.soldeAide}>
-            Les intérêts viennent des emprunts des autres membres, partagés selon votre épargne.
-          </Text>
-        </Card>
+        )}
+        <Text style={styles.soldeAide}>
+          Les intérêts viennent des emprunts des autres membres, partagés selon votre épargne.
+        </Text>
+      </Card>
 
-        {exercice.isSuccess && !exercice.data ? (
-          <Encart
-            ton="attention"
-            texte="Aucun exercice n'est ouvert : les versements et les demandes sont suspendus jusqu'à l'ouverture par le secrétaire général."
-          />
-        ) : null}
+      {exercice.isSuccess && !exercice.data ? (
+        <Encart
+          ton="attention"
+          texte="Aucun exercice n'est ouvert : les versements et les demandes sont suspendus jusqu'à l'ouverture par le secrétaire général."
+        />
+      ) : null}
 
-        {enRetard.map((p) => (
-          <Encart
-            key={p.id}
-            ton="erreur"
-            titre="Emprunt arrivé à échéance"
-            texte={`Votre emprunt de ${formatCurrency(p.montant)} devait être remboursé le ${formatDate(p.dateEcheance)}. Reste : ${formatCurrency(p.montantARembourser)}. Une pénalité peut être appliquée.`}
-            action={{ libelle: 'Rembourser', onPress: () => router.push('/(membre)/(onglets)/mes-emprunts') }}
-          />
-        ))}
+      {enRetard.map((p) => (
+        <Encart
+          key={p.id}
+          ton="erreur"
+          titre="Emprunt arrivé à échéance"
+          texte={`Votre emprunt de ${formatCurrency(p.montant)} devait être remboursé le ${formatDate(p.dateEcheance)}. Reste : ${formatCurrency(p.montantARembourser)}. Une pénalité peut être appliquée.`}
+          action={{ libelle: 'Rembourser', onPress: () => router.push('/(membre)/(onglets)/mes-emprunts') }}
+        />
+      ))}
 
-        {aConfirmer.map((s) => (
-          <Encart
-            key={s.id}
-            ton="succes"
-            titre={`${libelleSortie(s.raison)} accordé`}
-            texte={`${formatCurrency(s.montant)} vous ont été accordés. Confirmez la réception une fois l'argent reçu.`}
-            action={{
-              libelle: 'Confirmer la réception',
-              onPress: () => router.push({ pathname: '/(membre)/(onglets)/mes-demandes', params: { vue: 'suivi' } }),
-            }}
-          />
-        ))}
+      {aConfirmer.map((s) => (
+        <Encart
+          key={s.id}
+          ton="succes"
+          titre={`${libelleSortie(s.raison)} accordé`}
+          texte={`${formatCurrency(s.montant)} vous ont été accordés. Confirmez la réception une fois l'argent reçu.`}
+          action={{
+            libelle: 'Confirmer la réception',
+            onPress: () => router.push({ pathname: '/(membre)/(onglets)/mes-demandes', params: { vue: 'suivi' } }),
+          }}
+        />
+      ))}
 
-        {fiche && fiche.detteSolidarite > 0 ? (
-          <Encart
-            ton="attention"
-            titre="Cotisation de solidarité"
-            texte={`Il vous reste ${formatCurrency(fiche.detteSolidarite)} à verser pour cet exercice. Sans elle, les aides et les emprunts restent fermés.`}
-            action={{
-              libelle: 'Verser maintenant',
-              onPress: () => router.push({ pathname: '/(membre)/(onglets)/mes-versements', params: { vue: 'solidarite' } }),
-            }}
-          />
-        ) : null}
+      {fiche && fiche.detteSolidarite > 0 ? (
+        <Encart
+          ton="attention"
+          titre="Cotisation de solidarité"
+          texte={`Il vous reste ${formatCurrency(fiche.detteSolidarite)} à verser pour cet exercice. Sans elle, les aides et les emprunts restent fermés.`}
+          action={{
+            libelle: 'Verser maintenant',
+            onPress: () => router.push({ pathname: '/(membre)/(onglets)/mes-versements', params: { vue: 'solidarite' } }),
+          }}
+        />
+      ) : null}
 
-        <Grille>
-          <Tuile libelle="Épargne" valeur={formatCurrency(fiche?.epargne)} icone="wallet-outline" />
-          <Tuile libelle="Intérêts reçus" valeur={formatCurrency(fiche?.interet)} icone="trending-up-outline" couleur={COLORS.success} />
-          <Tuile
-            libelle="Reste à rembourser"
-            valeur={formatCurrency(fiche?.dette)}
-            icone="cash-outline"
-            couleur={fiche && fiche.dette > 0 ? COLORS.warning : COLORS.primary}
-          />
-          <Tuile
-            libelle="Solidarité due"
-            valeur={formatCurrency(fiche?.detteSolidarite)}
-            icone="people-outline"
-            couleur={fiche && fiche.detteSolidarite > 0 ? COLORS.warning : COLORS.primary}
-          />
-        </Grille>
+      <Grille>
+        <Tuile libelle="Épargne" valeur={formatCurrency(fiche?.epargne)} icone="wallet-outline" chargement={chargementFiche} />
+        <Tuile
+          libelle="Intérêts reçus"
+          valeur={formatCurrency(fiche?.interet)}
+          icone="trending-up-outline"
+          couleur={COLORS.success}
+          chargement={chargementFiche}
+        />
+        <Tuile
+          libelle="Reste à rembourser"
+          valeur={formatCurrency(fiche?.dette)}
+          icone="cash-outline"
+          couleur={fiche && fiche.dette > 0 ? COLORS.warning : COLORS.primary}
+          chargement={chargementFiche}
+        />
+        <Tuile
+          libelle="Solidarité due"
+          valeur={formatCurrency(fiche?.detteSolidarite)}
+          icone="people-outline"
+          couleur={fiche && fiche.detteSolidarite > 0 ? COLORS.warning : COLORS.primary}
+          chargement={chargementFiche}
+        />
+      </Grille>
 
-        <Section titre="Que voulez-vous faire ?">
-          <View style={styles.raccourcis}>
-            {raccourcis.map((r) => (
-              <TouchableOpacity key={r.libelle} style={styles.raccourci} onPress={r.aller} accessibilityRole="button">
-                <Ionicons name={r.icone} size={24} color={COLORS.primary} />
-                <Text style={styles.raccourciTexte}>{r.libelle}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </Section>
+      <Section titre="Que voulez-vous faire ?">
+        <View style={styles.raccourcis}>
+          {raccourcis.map((r) => (
+            <TouchableOpacity key={r.libelle} style={styles.raccourci} onPress={r.aller} accessibilityRole="button">
+              <Ionicons name={r.icone} size={24} color={COLORS.primary} />
+              <Text style={styles.raccourciTexte}>{r.libelle}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </Section>
 
-        <Section titre="Dernières opérations">
-          {operations.length === 0 ? (
-            <Vide texte="Aucune opération pour le moment." />
-          ) : (
-            operations.map((o) => (
-              <Ligne
-                key={o.id}
-                titre={o.titre}
-                sousTitre={`${o.sens === 'entree' ? 'Entrée' : 'Sortie'} · ${formatDate(o.date)}`}
-                montant={o.montant}
-                pastille={o.pastille}
-              />
-            ))
-          )}
-        </Section>
-      </EtatRequete>
+      <Section titre="Dernières opérations">
+        {chargementOperations ? (
+          <SkeletonGroupe type="lignes" nombre={3} />
+        ) : operations.length === 0 ? (
+          <Vide texte="Aucune opération pour le moment." />
+        ) : (
+          operations.map((o) => (
+            <Ligne
+              key={o.id}
+              titre={o.titre}
+              sousTitre={`${o.sens === 'entree' ? 'Entrée' : 'Sortie'} · ${formatDate(o.date)}`}
+              montant={o.montant}
+              pastille={o.pastille}
+            />
+          ))
+        )}
+      </Section>
     </Ecran>
   );
 }

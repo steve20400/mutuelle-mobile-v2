@@ -60,7 +60,7 @@ export default function Membres() {
       />
 
       <Section titre={`${affiches.length} résultat${affiches.length > 1 ? 's' : ''}`}>
-        <EtatRequete requete={membres}>
+        <EtatRequete nombre={5} requete={membres}>
           {affiches.length === 0 ? (
             <Vide texte="Aucun membre ne correspond à la recherche." />
           ) : (

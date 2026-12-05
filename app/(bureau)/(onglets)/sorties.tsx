@@ -80,7 +80,7 @@ export default function Sorties() {
                 : 'Payez seulement quand vous remettez réellement la somme au membre.'
             }
           />
-          <EtatRequete requete={aTraiter}>
+          <EtatRequete nombre={3} requete={aTraiter}>
             {(aTraiter.data ?? []).length === 0 ? (
               <Vide texte="Aucune demande en attente." />
             ) : (
@@ -104,7 +104,7 @@ export default function Sorties() {
         </Section>
       ) : (
         <Section titre="Historique des sorties">
-          <EtatRequete requete={historique}>
+          <EtatRequete nombre={5} requete={historique}>
             {(historique.data ?? []).length === 0 ? (
               <Vide texte="Aucune sortie." />
             ) : (

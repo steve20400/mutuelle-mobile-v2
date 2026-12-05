@@ -90,7 +90,7 @@ export default function Emprunts() {
 
       {vue === 'remboursements' ? (
         <Section titre="Remboursements déclarés">
-          <EtatRequete requete={remboursements}>
+          <EtatRequete nombre={3} requete={remboursements}>
             {(remboursements.data ?? []).length === 0 ? (
               <Vide texte="Aucun remboursement à valider." />
             ) : (
@@ -114,7 +114,7 @@ export default function Emprunts() {
         </Section>
       ) : (
         <Section titre={`${affiches.length} emprunt${affiches.length > 1 ? 's' : ''}`}>
-          <EtatRequete requete={prets}>
+          <EtatRequete nombre={4} requete={prets}>
             {affiches.length === 0 ? (
               <Vide texte={vue === 'retard' ? 'Aucun emprunt en retard.' : 'Aucun emprunt dans cette liste.'} />
             ) : (

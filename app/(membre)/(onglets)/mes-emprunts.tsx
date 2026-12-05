@@ -85,7 +85,7 @@ export default function MesEmprunts() {
       actualiser={[membre.refetch, eligibilite.refetch, parametres.refetch, prets.refetch, sorties.refetch]}
     >
       <Section titre="Nouvelle demande">
-        <EtatRequete requete={eligibilite}>
+      <EtatRequete nombre={1} requete={eligibilite}>
           {eligibilite.data && !eligibilite.data.eligible ? (
             <Encart ton="attention" titre="Emprunt indisponible pour le moment" texte={eligibilite.data.message} />
           ) : (
@@ -123,7 +123,7 @@ export default function MesEmprunts() {
       ) : null}
 
       <Section titre="Mes emprunts">
-        <EtatRequete requete={prets}>
+       <EtatRequete nombre={2} requete={prets}>
           {listePrets.length === 0 ? (
             <Vide texte="Vous n'avez aucun emprunt." />
           ) : (
@@ -182,7 +182,7 @@ function CartePret({ pret }: { pret: Pret }) {
       {ouvert ? (
         <View style={{ gap: 10 }}>
           <Text style={styles.sousTitre}>Remboursements</Text>
-          <EtatRequete requete={remboursements}>
+          <EtatRequete nombre={2} requete={remboursements}>  
             {(remboursements.data ?? []).length === 0 ? (
               <Text style={styles.carteSous}>Aucun remboursement déclaré.</Text>
             ) : (
