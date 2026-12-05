@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { useAuthStore } from '@/src/store/authStore';
+import { hasPIN } from '@/src/hooks/usePIN';
 
 /**
  * Watches AppState changes and locks the app whenever it transitions to
@@ -9,7 +10,7 @@ import { useAuthStore } from '@/src/store/authStore';
  * 'inactive' (iOS only — notification centre, control centre) is intentionally
  * ignored so that a quick swipe-down and back does not trigger the lock.
  *
- * Must be called inside app/(app)/_layout so it only runs while the user is
+ * Called once in app/_layout; it only locks while the user is
  * authenticated and inside the protected area.
  */
 export function useAppLock() {
@@ -20,8 +21,11 @@ export function useAppLock() {
     if (!isAuthenticated) return;
 
     function handleStateChange(nextState: AppStateStatus) {
+      // Sans code PIN enregistré (connexion pas encore terminée), le verrou serait sans issue.
       if (nextState === 'background') {
-        lock();
+        void hasPIN().then((existe) => {
+          if (existe) lock();
+        });
       }
     }
 

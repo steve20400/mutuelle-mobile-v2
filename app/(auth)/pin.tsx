@@ -4,14 +4,15 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, PIN_LENGTH } from '@/src/constants';
 import { savePIN, verifyPIN, hasPIN } from '@/src/hooks/usePIN';
 import { useForgotPIN } from '@/src/hooks/useAuth';
+import { destinationApresConnexion, useAuthStore } from '@/src/store/authStore';
+import { confirmer } from '@/src/utils/confirmer';
 
 type Mode = 'loading' | 'create' | 'confirm' | 'verify';
 
@@ -20,6 +21,8 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 export default function PinScreen() {
   const router = useRouter();
   const forgotPIN = useForgotPIN();
+  const session = useAuthStore((s) => s.session);
+  const entrer = () => router.replace(destinationApresConnexion(session) as never);
 
   const [mode, setMode] = useState<Mode>('loading');
   const [pin, setPin] = useState('');
@@ -34,16 +37,16 @@ export default function PinScreen() {
 
   const title =
     mode === 'create'
-      ? 'Creez votre code PIN'
+      ? 'Créez votre code PIN'
       : mode === 'confirm'
       ? 'Confirmez votre code PIN'
       : 'Saisissez votre code PIN';
 
   const subtitle =
     mode === 'create'
-      ? 'Ce code securise votre acces local'
+      ? 'Ce code protège l\'accès à l\'application sur ce téléphone'
       : mode === 'confirm'
-      ? 'Ressaisissez le meme code PIN'
+      ? 'Saisissez à nouveau le même code'
       : 'Entrez votre code PIN pour continuer';
 
   const handleKey = async (key: string) => {
@@ -72,9 +75,9 @@ export default function PinScreen() {
     if (mode === 'confirm') {
       if (newPin === pinToConfirm) {
         await savePIN(newPin);
-        router.replace('/(app)/dashboard' as never);
+        entrer();
       } else {
-        setError('Les codes PIN ne correspondent pas. Reessayez.');
+        setError('Les deux codes ne correspondent pas. Recommencez.');
         setPin('');
         setPinToConfirm('');
         setMode('create');
@@ -85,28 +88,24 @@ export default function PinScreen() {
     if (mode === 'verify') {
       const ok = await verifyPIN(newPin);
       if (ok) {
-        router.replace('/(app)/dashboard' as never);
+        entrer();
       } else {
-        setError('Code PIN incorrect. Reessayez.');
+        setError('Code PIN incorrect. Réessayez.');
         setPin('');
       }
     }
   };
 
-  const handleForgot = () => {
-    Alert.alert(
-      'Code PIN oublie',
-      'Vous allez etre deconnecte et devrez vous reconnecter pour creer un nouveau PIN.',
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Confirmer',
-          style: 'destructive',
-          onPress: forgotPIN,
-        },
-      ]
-    );
+  const handleForgot = async () => {
+    const ok = await confirmer({
+      titre: 'Code PIN oublié',
+      message: 'Vous allez être déconnecté et devrez vous reconnecter pour créer un nouveau code PIN.',
+      destructif: true,
+    });
+    if (ok) await forgotPIN();
   };
+
+  if (!session) return <Redirect href="/(auth)/login" />;
 
   if (mode === 'loading') {
     return (
@@ -173,7 +172,7 @@ export default function PinScreen() {
 
       {mode === 'verify' && (
         <TouchableOpacity onPress={handleForgot} style={styles.forgotBtn}>
-          <Text style={styles.forgotText}>Code PIN oublie ?</Text>
+          <Text style={styles.forgotText}>Code PIN oublié ?</Text>
         </TouchableOpacity>
       )}
     </View>

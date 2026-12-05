@@ -5,7 +5,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Alert,
+
   StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import { COLORS, PIN_LENGTH } from '@/src/constants';
 import { verifyPIN } from '@/src/hooks/usePIN';
 import { useAuthStore } from '@/src/store/authStore';
 import { useForgotPIN } from '@/src/hooks/useAuth';
+import { confirmer } from '@/src/utils/confirmer';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 
@@ -54,20 +55,18 @@ export function LockScreen({ visible }: LockScreenProps) {
     if (ok) {
       unlock();
     } else {
-      setError('Code PIN incorrect. Reessayez.');
+      setError('Code PIN incorrect. Réessayez.');
       setPin('');
     }
   };
 
-  const handleForgot = () => {
-    Alert.alert(
-      'Code PIN oublie',
-      'Vous allez etre deconnecte et devrez vous reconnecter pour creer un nouveau PIN.',
-      [
-        { text: 'Annuler', style: 'cancel' },
-        { text: 'Confirmer', style: 'destructive', onPress: forgotPIN },
-      ]
-    );
+  const handleForgot = async () => {
+    const ok = await confirmer({
+      titre: 'Code PIN oublié',
+      message: 'Vous allez être déconnecté et devrez vous reconnecter pour créer un nouveau code PIN.',
+      destructif: true,
+    });
+    if (ok) await forgotPIN();
   };
 
   return (
@@ -86,7 +85,7 @@ export function LockScreen({ visible }: LockScreenProps) {
           <View style={styles.logo}>
             <Text style={styles.logoText}>M</Text>
           </View>
-          <Text style={styles.title}>Application verrouilee</Text>
+          <Text style={styles.title}>Application verrouillée</Text>
           <Text style={styles.subtitle}>Entrez votre code PIN pour continuer</Text>
         </View>
 
@@ -135,7 +134,7 @@ export function LockScreen({ visible }: LockScreenProps) {
 
         {/* Forgot PIN */}
         <TouchableOpacity onPress={handleForgot} style={styles.forgotBtn}>
-          <Text style={styles.forgotText}>Code PIN oublie ?</Text>
+          <Text style={styles.forgotText}>Code PIN oublié ?</Text>
         </TouchableOpacity>
       </View>
       </View>
