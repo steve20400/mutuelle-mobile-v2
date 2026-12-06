@@ -35,6 +35,8 @@ export default function MesVersements() {
   const fiche = membre.data;
   const detteSolidarite = Number(fiche?.detteSolidarite ?? 0);
   const enAttente = (versements.data ?? []).filter((v) => v.statut === 'en_attente');
+  const solidariteEnAttente = enAttente.find((v) => v.raison === 'solidarite');
+  const solidaritePayee = !!fiche && (fiche.solidaritePayee || detteSolidarite <= 0);
   const exerciceFerme = exercice.isSuccess && !exercice.data;
 
   const changerVue = (nouvelle: Vue) => {
@@ -44,6 +46,11 @@ export default function MesVersements() {
   };
 
   const declarer = async () => {
+    if (vue === 'solidarite' && solidaritePayee) return;
+    if (vue === 'solidarite' && solidariteEnAttente) {
+      setErreur('Une déclaration de solidarité attend déjà la validation du trésorier.');
+      return;
+    }
     const montant = lireMontant(saisie);
     if (!Number.isFinite(montant) || montant <= 0) {
       setErreur('Saisissez un montant supérieur à 0.');
@@ -88,22 +95,62 @@ export default function MesVersements() {
             <ChampMontant label="Montant versé" valeur={saisie} onChange={setSaisie} erreur={erreur} />
             <Button label="Déclarer le versement" onPress={declarer} isLoading={verser.isPending} disabled={exerciceFerme} />
           </Section>
-        ) : detteSolidarite <= 0 ? (
-          <Encart ton="succes" titre="Solidarité à jour" texte="Votre cotisation de solidarité est réglée pour cet exercice." />
         ) : (
           <Section titre="Payer ma cotisation de solidarité">
-            <Encart
-              ton="attention"
-              texte={`Reste à payer : ${formatCurrency(detteSolidarite)}. Vous pouvez payer en plusieurs fois.`}
+            {solidaritePayee ? (
+              <Encart
+                ton="succes"
+                titre="Solidarité totalement versée"
+                texte="Vous avez réglé toute la cotisation de solidarité pour cet exercice. Aucun autre versement n'est nécessaire."
+              />
+            ) : solidariteEnAttente ? (
+              <Encart
+                ton="attention"
+                titre="Paiement en attente de validation"
+                texte={`Vous avez déclaré ${formatCurrency(solidariteEnAttente.montant)} le ${formatDateTime(solidariteEnAttente.dateVersement)}. La zone reste bloquée jusqu'à la validation du trésorier.`}
+              />
+            ) : (
+              <Encart
+                ton="attention"
+                texte={`Reste à payer : ${formatCurrency(detteSolidarite)}. Vous pouvez payer en plusieurs fois.`}
+              />
+            )}
+
+            <ChampMontant
+              label="Montant versé"
+              valeur={solidaritePayee ? '0' : saisie}
+              onChange={setSaisie}
+              erreur={erreur}
+              aide={
+                solidaritePayee
+                  ? 'Cotisation totalement versée'
+                  : solidariteEnAttente
+                  ? 'En attente de validation du trésorier'
+                  : 'Montant que vous avez remis au trésorier'
+              }
+              desactive={solidaritePayee || !!solidariteEnAttente || exerciceFerme}
+              placeholder={solidaritePayee ? 'Solidarité déjà versée' : undefined}
             />
-            <ChampMontant label="Montant versé" valeur={saisie} onChange={setSaisie} erreur={erreur} />
-            <Button
-              label={`Tout payer (${formatCurrency(detteSolidarite)})`}
-              variant="secondary"
-              size="sm"
-              onPress={() => setSaisie(String(detteSolidarite))}
-            />
-            <Button label="Déclarer le versement" onPress={declarer} isLoading={verser.isPending} disabled={exerciceFerme} />
+
+            {solidaritePayee ? null : (
+              <>
+                {!solidariteEnAttente ? (
+                  <Button
+                    label={`Tout payer (${formatCurrency(detteSolidarite)})`}
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => setSaisie(String(detteSolidarite))}
+                    disabled={exerciceFerme}
+                  />
+                ) : null}
+                <Button
+                  label="Déclarer le versement"
+                  onPress={declarer}
+                  isLoading={verser.isPending}
+                  disabled={exerciceFerme || !!solidariteEnAttente}
+                />
+              </>
+            )}
           </Section>
         )}
       </EtatRequete>

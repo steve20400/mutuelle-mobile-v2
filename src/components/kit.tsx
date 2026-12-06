@@ -333,24 +333,31 @@ export function ChampMontant({
   onChange,
   erreur,
   aide,
+  desactive = false,
+  placeholder = '0',
 }: {
   label: string;
   valeur: string;
   onChange: (texte: string) => void;
   erreur?: string;
   aide?: string;
+  desactive?: boolean;
+  placeholder?: string;
 }) {
   return (
-    <Input
-      label={label}
-      value={valeur}
-      onChangeText={(t) => onChange(t.replace(/[^\d\s]/g, ''))}
-      keyboardType="number-pad"
-      placeholder="0"
-      error={erreur}
-      hint={aide}
-      rightIcon={<Text style={styles.devise}>FCFA</Text>}
-    />
+    <View style={desactive ? styles.champMontantDesactive : undefined}>
+      <Input
+        label={label}
+        value={valeur}
+        onChangeText={(t) => onChange(t.replace(/[^\d\s]/g, ''))}
+        keyboardType="number-pad"
+        placeholder={placeholder}
+        editable={!desactive}
+        error={erreur}
+        hint={aide}
+        rightIcon={<Text style={styles.devise}>FCFA</Text>}
+      />
+    </View>
   );
 }
 
@@ -423,6 +430,7 @@ const styles = StyleSheet.create({
   vide: { alignItems: 'center', padding: 20, gap: 6 },
   videTexte: { color: COLORS.gray[500], fontSize: 13, textAlign: 'center' },
   devise: { color: COLORS.gray[500], fontWeight: '700', fontSize: 12 },
+  champMontantDesactive: { opacity: 0.55 },
   ligneInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
