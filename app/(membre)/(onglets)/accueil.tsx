@@ -8,6 +8,7 @@ import { COLORS } from '@/src/constants';
 import {
   useExerciceEnCours,
   useMembreConnecte,
+  useParametres,
   usePretsDuMembre,
   useSolde,
   useSortiesDuMembre,
@@ -25,6 +26,7 @@ import {
   type Pastille,
 } from '@/src/utils/libelles';
 import { formatCurrency, formatDate } from '@/src/utils/format';
+import { calculerSolidariteVersee } from '@/src/utils/solidarite';
 
 interface Operation {
   id: string;
@@ -44,8 +46,15 @@ export default function AccueilMembre() {
   const sorties = useSortiesDuMembre(id);
   const prets = usePretsDuMembre(id);
   const exercice = useExerciceEnCours();
+  const parametres = useParametres();
 
   const fiche = membre.data;
+  const detteSolidarite = Number(fiche?.detteSolidarite ?? 0);
+  const solidariteVersee = calculerSolidariteVersee({
+    versements: versements.data,
+    fiche,
+    parametres: parametres.data,
+  });
   const aConfirmer = (sorties.data ?? []).filter(
     (s) => s.statut === 'accepte_par_sg_accepte_par_tr' && !estPret(s.raison)
   );
@@ -76,7 +85,7 @@ export default function AccueilMembre() {
     <Ecran
       titre={fiche ? `Bonjour, ${nomComplet(fiche).split(' ')[0]}` : 'Accueil'}
       sousTitre={exercice.data ? `Exercice ouvert depuis le ${formatDate(exercice.data.dateOuverture)}` : undefined}
-      actualiser={[membre.refetch, solde.refetch, versements.refetch, sorties.refetch, prets.refetch, exercice.refetch]}
+      actualiser={[membre.refetch, solde.refetch, versements.refetch, sorties.refetch, prets.refetch, exercice.refetch, parametres.refetch]}
     >
       <EtatRequete requete={membre}>
         <Card style={styles.solde}>
@@ -148,10 +157,22 @@ export default function AccueilMembre() {
             couleur={fiche && fiche.dette > 0 ? COLORS.warning : COLORS.primary}
           />
           <Tuile
-            libelle="Solidarité due"
-            valeur={formatCurrency(fiche?.detteSolidarite)}
+            libelle="Solidarité versée"
+            valeur={
+              versements.isPending && parametres.isPending
+                ? '…'
+                : formatCurrency(solidariteVersee)
+            }
             icone="people-outline"
-            couleur={fiche && fiche.detteSolidarite > 0 ? COLORS.warning : COLORS.primary}
+            couleur={detteSolidarite > 0 ? COLORS.warning : COLORS.success}
+            aide={
+              detteSolidarite > 0
+                ? `Reste dû : ${formatCurrency(detteSolidarite)}`
+                : 'À jour'
+            }
+            onPress={() =>
+              router.push({ pathname: '/(membre)/(onglets)/mes-versements', params: { vue: 'solidarite' } })
+            }
           />
         </Grille>
 
