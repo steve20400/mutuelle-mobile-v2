@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -13,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, Button, Card, Input } from '@/src/components/ui';
+import { SkeletonGroupe, SkeletonLine } from '@/src/components/common/Loader';
 import { COLORS } from '@/src/constants';
 import { useAuthStore } from '@/src/store/authStore';
 import { initiales, type Pastille } from '@/src/utils/libelles';
@@ -126,6 +126,7 @@ export function Tuile({
   icone,
   couleur = COLORS.primary,
   aide,
+  chargement = false,
   onPress,
 }: {
   libelle: string;
@@ -133,6 +134,7 @@ export function Tuile({
   icone?: Icone;
   couleur?: string;
   aide?: string;
+  chargement?: boolean;
   onPress?: () => void;
 }) {
   return (
@@ -143,9 +145,13 @@ export function Tuile({
           {libelle}
         </Text>
       </View>
-      <Text style={[styles.tuileValeur, { color: couleur }]} numberOfLines={1} adjustsFontSizeToFit>
-        {valeur}
-      </Text>
+      {chargement ? (
+        <SkeletonLine width="75%" height={22} />
+      ) : (
+        <Text style={[styles.tuileValeur, { color: couleur }]} numberOfLines={1} adjustsFontSizeToFit>
+          {valeur}
+        </Text>
+      )}
       {aide ? <Text style={styles.tuileAide}>{aide}</Text> : null}
     </Card>
   );
@@ -294,15 +300,20 @@ export interface RequeteAffichable {
   refetch: () => Promise<unknown>;
 }
 
-/** Affiche un indicateur pendant le premier chargement, ou l'erreur avec un bouton Réessayer. */
-export function EtatRequete({ requete, children }: { requete: RequeteAffichable; children: React.ReactNode }) {
+/** Affiche un skeleton animé pendant le premier chargement, ou l'erreur avec un bouton Réessayer. */
+export function EtatRequete({
+  requete,
+  skeleton = 'lignes',
+  nombre = 3,
+  children,
+}: {
+  requete: RequeteAffichable;
+  skeleton?: 'tuiles' | 'lignes';
+  nombre?: number;
+  children: React.ReactNode;
+}) {
   if (requete.isLoading) {
-    return (
-      <View style={styles.etat}>
-        <ActivityIndicator color={COLORS.primary} />
-        <Text style={styles.etatTexte}>Chargement…</Text>
-      </View>
-    );
+    return <SkeletonGroupe type={skeleton} nombre={nombre} />;
   }
   if (requete.isError) {
     return (

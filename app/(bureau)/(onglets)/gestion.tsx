@@ -85,7 +85,7 @@ function Exercice() {
   return (
     <>
       <Section titre="Exercice en cours">
-        <EtatRequete requete={enCours}>
+        <EtatRequete nombre={1} requete={enCours}>
           {enCours.data ? (
             <Card style={{ gap: 0 }}>
               <LigneInfo libelle="Ouvert le" valeur={formatDate(enCours.data.dateOuverture)} />
@@ -117,7 +117,7 @@ function Exercice() {
       </Section>
 
       <Section titre="Exercices précédents">
-        <EtatRequete requete={historique}>
+        <EtatRequete nombre={2} requete={historique}>
           {(historique.data ?? []).length === 0 ? (
             <Vide texte="Aucun exercice." />
           ) : (
@@ -191,7 +191,7 @@ function Parametres() {
 
   const p = parametres.data;
   return (
-    <EtatRequete requete={parametres}>
+    <EtatRequete nombre={4} requete={parametres}>
       <Section titre="Caisses (lecture seule)">
         <Card style={{ gap: 0 }}>
           <LigneInfo libelle="Inscriptions" valeur={formatCurrency(p?.caisseInscriptions)} />
@@ -257,7 +257,7 @@ function Aides() {
   return (
     <>
       <Section titre="Aides proposées aux membres">
-        <EtatRequete requete={aides}>
+        <EtatRequete nombre={3} requete={aides}>
           {(aides.data ?? []).length === 0 ? (
             <Vide texte="Aucun type d'aide défini." />
           ) : (

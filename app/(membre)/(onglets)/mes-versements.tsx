@@ -81,7 +81,7 @@ export default function MesVersements() {
         <Encart ton="attention" texte="Aucun exercice n'est ouvert : les versements reprendront à l'ouverture du prochain exercice." />
       ) : null}
 
-      <EtatRequete requete={membre}>
+      <EtatRequete nombre={1} requete={membre}>
         {vue === 'epargne' ? (
           <Section titre="Verser sur mon épargne">
             <Encart texte="Remettez l'argent au trésorier, puis déclarez le montant ici. Votre épargne augmente dès qu'il valide. Elle fixe aussi votre capacité d'emprunt." />
@@ -109,7 +109,7 @@ export default function MesVersements() {
       </EtatRequete>
 
       <Section titre={enAttente.length > 0 ? `Historique (${enAttente.length} en attente)` : 'Historique'}>
-        <EtatRequete requete={versements}>
+        <EtatRequete nombre={3} requete={versements}>
           {(versements.data ?? []).length === 0 ? (
             <Vide texte="Aucun versement pour le moment." />
           ) : (

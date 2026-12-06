@@ -90,13 +90,13 @@ function DemandeAide({ membreId }: { membreId?: string }) {
   };
 
   return (
-    <EtatRequete requete={eligibilite}>
+    <EtatRequete nombre={1} requete={eligibilite}>
       {eligibilite.data && !eligibilite.data.eligible ? (
         <Encart ton="attention" titre="Aide indisponible pour le moment" texte={eligibilite.data.message} />
       ) : (
         <Section titre="Quel événement vous concerne ?">
           <Encart texte="Le montant de chaque aide est fixé par le bureau et versé depuis la caisse de solidarité." />
-          <EtatRequete requete={aides}>
+          <EtatRequete nombre={3} requete={aides}>
             {(aides.data ?? []).length === 0 ? (
               <Vide texte="Aucun type d'aide n'est encore défini par le bureau." />
             ) : (
@@ -192,7 +192,7 @@ function Suivi({
 
   return (
     <Section titre="Mes demandes">
-      <EtatRequete requete={requete}>
+      <EtatRequete nombre={3} requete={requete}>
         {sorties.length === 0 ? (
           <Vide texte="Aucune demande d'aide ou de retrait." />
         ) : (

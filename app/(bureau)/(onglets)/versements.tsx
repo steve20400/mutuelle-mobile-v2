@@ -63,7 +63,7 @@ export default function Versements() {
       {estTr && vue === 'a-valider' ? (
         <Section titre="Déclarations en attente">
           <Encart texte="Validez seulement les sommes que vous avez réellement reçues. Les plus anciennes sont en bas." />
-          <EtatRequete requete={enAttente}>
+          <EtatRequete nombre={3} requete={enAttente}>
             {(enAttente.data ?? []).length === 0 ? (
               <Vide texte="Aucun versement à valider. Tout est à jour." />
             ) : (
@@ -97,7 +97,7 @@ export default function Versements() {
             valeur={filtre}
             onChange={setFiltre}
           />
-          <EtatRequete requete={historique}>
+          <EtatRequete nombre={5} requete={historique}>
             {(historique.data ?? []).length === 0 ? (
               <Vide texte="Aucun versement." />
             ) : (
