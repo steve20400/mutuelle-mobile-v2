@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Input } from '@/src/components/ui';
 import { Encart, Segments } from '@/src/components/kit';
@@ -31,6 +34,9 @@ const TEXTES: Record<TypeCompte, { champ: string; exemple: string; aide: string 
 };
 
 export default function LoginScreen() {
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+  const motDePasseRef = useRef<TextInput>(null);
   const connexion = useConnexion();
   const [type, setType] = useState<TypeCompte>('membre');
   const [login, setLogin] = useState('');
@@ -42,13 +48,21 @@ export default function LoginScreen() {
 
   // Clavier ouvert : l'en-tête se réduit pour que les champs restent visibles au-dessus du clavier.
   useEffect(() => {
-    const ouvert = Keyboard.addListener('keyboardDidShow', () => setClavierOuvert(true));
-    const ferme = Keyboard.addListener('keyboardDidHide', () => setClavierOuvert(false));
+    const evtShow = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const evtHide = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const ouvert = Keyboard.addListener(evtShow, () => setClavierOuvert(true));
+    const ferme = Keyboard.addListener(evtHide, () => setClavierOuvert(false));
     return () => {
       ouvert.remove();
       ferme.remove();
     };
   }, []);
+
+  const defilerVersBas = () => {
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }, 100);
+  };
 
   // Au-delà de 6 secondes, on explique que le serveur gratuit se réveille.
   useEffect(() => {
@@ -82,8 +96,24 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={styles.kav}
+      behavior="padding"
+    >
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={[
+          styles.container,
+          {
+            paddingTop: Math.max(24, insets.top + 16),
+            paddingBottom: Math.max(24, insets.bottom + 16),
+            justifyContent: clavierOuvert ? 'flex-start' : 'center',
+          },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <Logo taille={clavierOuvert ? 44 : 76} />
           <Text style={styles.appName}>{APP_NAME}</Text>
@@ -114,9 +144,11 @@ export default function LoginScreen() {
             onChangeText={setLogin}
             error={erreurs.login}
             returnKeyType="next"
+            onSubmitEditing={() => motDePasseRef.current?.focus()}
           />
 
           <Input
+            ref={motDePasseRef}
             label="Mot de passe"
             placeholder="Votre mot de passe"
             secureTextEntry={!voir}
@@ -125,6 +157,7 @@ export default function LoginScreen() {
             onChangeText={setMotDePasse}
             error={erreurs.motDePasse}
             returnKeyType="go"
+            onFocus={defilerVersBas}
             onSubmitEditing={valider}
             rightIcon={
               <TouchableOpacity
@@ -158,11 +191,13 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  kav: {
+    flex: 1,
+    backgroundColor: COLORS.gray[50],
+  },
   container: {
     flexGrow: 1,
-    backgroundColor: COLORS.gray[50],
-    padding: 24,
-    justifyContent: 'center',
+    paddingHorizontal: 24,
     gap: 24,
     width: '100%',
     maxWidth: 480,
