@@ -1,6 +1,6 @@
 {
-  "name": "mutuelle-enspy-windows",
-  "productName": "Mutuelle ENSPY",
+  "name": "mutuelle-enspy-v2-windows",
+  "productName": "Mutuelle ENSPY v2",
   "version": "2.2.0",
   "description": "Application de la Mutuelle ENSPY pour Windows",
   "author": "Groupe IHM 4GI ENSPY",
@@ -11,18 +11,32 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "cm.enspy.mutuelle",
-    "productName": "Mutuelle ENSPY",
-    "files": ["main.js", "icone.png", "app/**/*"],
-    "directories": { "output": "sortie" },
-    "win": { "target": ["nsis", "portable"], "icon": "icone.png" },
+    "appId": "cm.enspy.mutuelle.v2",
+    "productName": "Mutuelle ENSPY v2",
+    "files": [
+      "main.js",
+      "icone.png",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "sortie"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "icone.png"
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Mutuelle ENSPY",
-      "artifactName": "Mutuelle-ENSPY-${version}-installation.${ext}"
+      "shortcutName": "Mutuelle ENSPY v2",
+      "artifactName": "Mutuelle-ENSPY-v2-${version}-installation.${ext}"
     },
-    "portable": { "artifactName": "Mutuelle-ENSPY-${version}-portable.${ext}" }
+    "portable": {
+      "artifactName": "Mutuelle-ENSPY-v2-${version}-portable.${ext}"
+    }
   }
 }

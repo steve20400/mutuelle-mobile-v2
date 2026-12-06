@@ -1,13 +1,13 @@
 import React from 'react';
 import { Redirect, Tabs } from 'expo-router';
-import { IconeOnglet, OPTIONS_BARRE, type NomIconeOnglet } from '@/src/components/common/IconeOnglet';
+import { BarreOnglets, type NomIconeOnglet } from '@/src/components/common/BarreOnglets';
 import { useAuthStore } from '@/src/store/authStore';
 
 const ONGLETS: { name: string; title: string; icone: NomIconeOnglet }[] = [
   { name: 'accueil', title: 'Accueil', icone: 'home' },
-  { name: 'mes-versements', title: 'Versements', icone: 'credit-card' },
+  { name: 'mes-versements', title: 'Épargne', icone: 'credit-card' },
   { name: 'mes-emprunts', title: 'Emprunts', icone: 'dollar-sign' },
-  { name: 'mes-demandes', title: 'Aides et retraits', icone: 'heart' },
+  { name: 'mes-demandes', title: 'Aides', icone: 'heart' },
 ];
 
 export default function OngletsMembre() {
@@ -19,7 +19,14 @@ export default function OngletsMembre() {
 
   return (
     <Tabs
-      screenOptions={OPTIONS_BARRE}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => (
+        <BarreOnglets
+          {...props}
+          visibles={ONGLETS.map((o) => o.name)}
+          icones={Object.fromEntries(ONGLETS.map((o) => [o.name, o.icone]))}
+        />
+      )}
     >
       {ONGLETS.map((o) => (
         <Tabs.Screen
@@ -27,7 +34,6 @@ export default function OngletsMembre() {
           name={o.name}
           options={{
             title: o.title,
-            tabBarIcon: ({ focused, color }) => <IconeOnglet nom={o.icone} actif={focused} couleur={color} />,
           }}
         />
       ))}

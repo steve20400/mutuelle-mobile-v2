@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { useNetworkStore } from '@/src/store/networkStore';
 
 /** Hauteur réservée à la barre d'onglets : la pastille se pose juste au-dessus. */
-const ESPACE_ONGLETS = 72;
+const ESPACE_ONGLETS = 90;
 
 /**
  * Signale la perte de connexion sans rien masquer : une pastille posée en bas de l'écran,

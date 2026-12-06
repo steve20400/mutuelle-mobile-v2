@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Input } from '@/src/components/ui';
 import { Encart, Segments } from '@/src/components/kit';
 import { Logo } from '@/src/components/common/Logo';
-import { APP_NAME, COLORS } from '@/src/constants';
+import { COLORS } from '@/src/constants';
 import { useConnexion } from '@/src/hooks/useAuth';
 import { messageErreur } from '@/src/api/client';
 import type { TypeCompte } from '@/src/store/authStore';
@@ -82,23 +82,32 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: COLORS.white }} behavior="padding">
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <Logo taille={clavierOuvert ? 44 : 76} />
-          <Text style={styles.appName}>{APP_NAME}</Text>
-          {clavierOuvert ? null : (
-            <Text style={styles.subtitle}>Épargne, solidarité et emprunts entre membres</Text>
-          )}
+        <View style={styles.marque}>
+          <Logo taille={40} />
+          <View>
+            <Text style={styles.marqueNom}>Mutuelle</Text>
+            <Text style={styles.marqueEcole}>ENSPY</Text>
+          </View>
         </View>
 
-        <View style={styles.form}>
-          <Text style={styles.title}>Connexion</Text>
+        {clavierOuvert ? null : (
+          <View style={styles.accroche}>
+            <Text style={styles.titre}>Bon retour{'\n'}parmi nous.</Text>
+            <Text style={styles.sousTitre}>
+              {type === 'membre'
+                ? 'Épargnez, empruntez et suivez vos demandes, où que vous soyez.'
+                : 'Validez les opérations et suivez la santé des caisses.'}
+            </Text>
+          </View>
+        )}
 
+        <View style={styles.form}>
           <Segments<TypeCompte>
             options={[
-              { cle: 'membre', libelle: 'Je suis membre' },
-              { cle: 'bureau', libelle: 'Je suis au bureau' },
+              { cle: 'membre', libelle: 'Membre' },
+              { cle: 'bureau', libelle: 'Bureau' },
             ]}
             valeur={type}
             onChange={changerType}
@@ -132,14 +141,17 @@ export default function LoginScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={voir ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
               >
-                <Ionicons name={voir ? 'eye-off-outline' : 'eye-outline'} size={20} color={COLORS.gray[400]} />
+                <Ionicons name={voir ? 'eye-off-outline' : 'eye-outline'} size={21} color={COLORS.gray[600]} />
               </TouchableOpacity>
             }
           />
 
-          {connexion.isError ? (
-            <Encart ton="erreur" texte={messageErreur(connexion.error)} />
-          ) : null}
+          <View style={styles.aideLigne}>
+            <Ionicons name="information-circle-outline" size={18} color={COLORS.primary} />
+            <Text style={styles.aide}>{textes.aide}</Text>
+          </View>
+
+          {connexion.isError ? <Encart ton="erreur" texte={messageErreur(connexion.error)} /> : null}
           {lent ? (
             <Encart
               ton="attention"
@@ -147,11 +159,10 @@ export default function LoginScreen() {
               texte="Il s'endort après 15 minutes sans visite (hébergement gratuit). Le réveil peut prendre jusqu'à 2 minutes : gardez l'application ouverte, la connexion se fera toute seule."
             />
           ) : null}
-
-          <Button label="Se connecter" onPress={valider} isLoading={connexion.isPending} />
-
-          <Text style={styles.aide}>{textes.aide}</Text>
         </View>
+
+        <View style={{ flex: 1 }} />
+        <Button label="Se connecter" onPress={valider} isLoading={connexion.isPending} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -160,18 +171,22 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: COLORS.gray[50],
-    padding: 24,
-    justifyContent: 'center',
+    backgroundColor: COLORS.white,
+    paddingHorizontal: 24,
+    paddingTop: 64,
+    paddingBottom: 34,
     gap: 24,
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
   },
-  header: { alignItems: 'center', gap: 8 },
-  appName: { fontSize: 24, fontWeight: '800', color: COLORS.primary },
-  subtitle: { fontSize: 13, color: COLORS.gray[500], textAlign: 'center' },
+  marque: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  marqueNom: { fontSize: 19, fontWeight: '800', color: COLORS.ink, letterSpacing: -0.5, lineHeight: 21 },
+  marqueEcole: { fontSize: 10, fontWeight: '700', color: COLORS.primary, letterSpacing: 3 },
+  accroche: { gap: 8, marginTop: 12 },
+  titre: { fontSize: 34, fontWeight: '800', color: COLORS.ink, letterSpacing: -1, lineHeight: 38 },
+  sousTitre: { fontSize: 16, color: COLORS.gray[600], lineHeight: 23 },
   form: { gap: 16 },
-  title: { fontSize: 20, fontWeight: '700', color: COLORS.gray[900] },
-  aide: { fontSize: 12, color: COLORS.gray[500], textAlign: 'center', lineHeight: 18 },
+  aideLigne: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingHorizontal: 2 },
+  aide: { flex: 1, fontSize: 13, color: COLORS.gray[600], lineHeight: 19 },
 });

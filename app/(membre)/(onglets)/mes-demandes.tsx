@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.gray[200],
     backgroundColor: COLORS.white,
   },
-  optionChoisie: { borderColor: COLORS.primary, backgroundColor: '#EEF2F8' },
+  optionChoisie: { borderColor: COLORS.primary, backgroundColor: '#FFF7ED' },
   optionTexte: { flex: 1, fontSize: 14, fontWeight: '600', color: COLORS.gray[800], textTransform: 'capitalize' },
   optionMontant: { fontSize: 14, fontWeight: '800', color: COLORS.primary },
 });

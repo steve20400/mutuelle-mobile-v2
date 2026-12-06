@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/src/components/ui';
@@ -106,7 +106,8 @@ export default function AccueilMembre() {
       ) : null}
 
       <Card style={styles.solde}>
-        <Text style={styles.soldeLibelle}>Mon solde (épargne + intérêts)</Text>
+        <Image source={require('@/assets/images/logo-blanc.png')} style={styles.filigrane} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+        <Text style={styles.soldeLibelle}>Mon solde</Text>
         {chargementSolde ? (
           <SkeletonLine width={190} height={34} style={{ backgroundColor: 'rgba(255,255,255,0.25)', marginVertical: 2 }} />
         ) : (
@@ -220,10 +221,11 @@ export default function AccueilMembre() {
 }
 
 const styles = StyleSheet.create({
-  solde: { backgroundColor: COLORS.primary, gap: 6, padding: 18 },
-  soldeLibelle: { color: '#C7D2E3', fontSize: 13, fontWeight: '600' },
-  soldeValeur: { color: COLORS.white, fontSize: 30, fontWeight: '800' },
-  soldeAide: { color: '#9FB0C8', fontSize: 12, lineHeight: 17 },
+  solde: { backgroundColor: COLORS.primary, gap: 8, padding: 20, borderRadius: 26, overflow: 'hidden' },
+  filigrane: { position: 'absolute', right: -70, top: -64, width: 230, height: 230, opacity: 0.08 },
+  soldeLibelle: { color: '#FFF1E3', fontSize: 13, fontWeight: '600' },
+  soldeValeur: { color: COLORS.white, fontSize: 40, fontWeight: '800', letterSpacing: -1.2, fontVariant: ['tabular-nums'] },
+  soldeAide: { color: '#FFE4CC', fontSize: 13, lineHeight: 18 },
   epargner: {
     marginTop: 8,
     minHeight: 48,

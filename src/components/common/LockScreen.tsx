@@ -78,12 +78,12 @@ export function LockScreen({ visible }: LockScreenProps) {
       // Prevent Android hardware back from dismissing the lock
       onRequestClose={() => {}}
     >
-      <StatusBar backgroundColor={COLORS.gray[50]} barStyle="dark-content" />
+      <StatusBar backgroundColor={COLORS.dark} barStyle="light-content" />
       <View style={styles.screen}>
       <View style={styles.container}>
         {/* Logo */}
         <View style={styles.header}>
-          <Logo taille={64} />
+          <Logo taille={64} variante="sombre" />
           <Text style={styles.title}>Application verrouillée</Text>
           <Text style={styles.subtitle}>Entrez votre code PIN pour continuer</Text>
         </View>
@@ -113,7 +113,7 @@ export function LockScreen({ visible }: LockScreenProps) {
                   onPress={() => handleKey('del')}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="backspace-outline" size={24} color={COLORS.gray[700]} />
+                  <Ionicons name="backspace-outline" size={28} color={COLORS.white} />
                 </TouchableOpacity>
               );
             }
@@ -144,7 +144,7 @@ export function LockScreen({ visible }: LockScreenProps) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.gray[50],
+    backgroundColor: COLORS.dark,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -156,35 +156,30 @@ const styles = StyleSheet.create({
     gap: 32,
   },
   header: { alignItems: 'center', gap: 8 },
-  title: { fontSize: 20, fontWeight: '700', color: COLORS.gray[900], textAlign: 'center' },
-  subtitle: { fontSize: 14, color: COLORS.gray[500], textAlign: 'center' },
+  title: { fontSize: 22, fontWeight: '600', color: COLORS.white, textAlign: 'center', letterSpacing: -0.3 },
+  subtitle: { fontSize: 15, color: '#E0CFC2', textAlign: 'center' },
   dots: { flexDirection: 'row', gap: 16 },
-  dot: { width: 16, height: 16, borderRadius: 8 },
-  dotFilled: { backgroundColor: COLORS.primary },
-  dotEmpty: { backgroundColor: COLORS.gray[300] },
-  error: { color: COLORS.error, fontSize: 13, textAlign: 'center', fontWeight: '500' },
+  dot: { width: 14, height: 14, borderRadius: 7 },
+  dotFilled: { backgroundColor: '#FED7AA' },
+  dotEmpty: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)' },
+  error: { color: '#FDA4AF', fontSize: 14, textAlign: 'center', fontWeight: '600' },
   keypad: {
-    width: 240,
+    width: 270,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 12,
+    gap: 18,
   },
   key: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: COLORS.white,
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
   },
-  keyEmpty: { width: 72, height: 72 },
-  keyText: { fontSize: 22, fontWeight: '600', color: COLORS.gray[900] },
+  keyEmpty: { width: 78, height: 78 },
+  keyText: { fontSize: 30, fontWeight: '500', color: COLORS.white },
   forgotBtn: { marginTop: 8 },
-  forgotText: { color: COLORS.primary, fontSize: 14, fontWeight: '600' },
+  forgotText: { color: '#FDBA74', fontSize: 15, fontWeight: '600' },
 });

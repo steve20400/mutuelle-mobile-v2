@@ -1,6 +1,8 @@
 import React from 'react';
 import { useRouter } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ecran, Encart, Grille, Section, Tuile } from '@/src/components/kit';
+import { SkeletonLine } from '@/src/components/common/Loader';
 import { COLORS } from '@/src/constants';
 import {
   useExerciceEnCours,
@@ -36,6 +38,11 @@ export default function TableauDeBord() {
   const p = parametres.data;
   const totalCaisses =
     Number(p?.caisseInscriptions ?? 0) + Number(p?.caisseSolidarites ?? 0) + Number(p?.caisseEpargnes ?? 0);
+  const repartition = [
+    { nom: 'Épargnes · emprunts et retraits', valeur: Number(p?.caisseEpargnes ?? 0), couleur: '#F97A00' },
+    { nom: 'Solidarités · aides', valeur: Number(p?.caisseSolidarites ?? 0), couleur: '#FDBA74' },
+    { nom: 'Inscriptions', valeur: Number(p?.caisseInscriptions ?? 0), couleur: '#FED7AA' },
+  ];
   const listeMembres = membres.data ?? [];
   const enRegle = listeMembres.filter((m) => m.inscriptionPayee && Number(m.detteSolidarite) <= 0).length;
   const pretsEnCours = (prets.data ?? []).filter((x) => x.statut !== 'rembourse');
@@ -134,34 +141,26 @@ export default function TableauDeBord() {
             action={{ libelle: 'Réessayer', onPress: () => void parametres.refetch() }}
           />
         ) : (
-          <Grille>
-            <Tuile
-              libelle="Total des caisses"
-              valeur={formatCurrency(totalCaisses)}
-              icone="business-outline"
-              chargement={parametres.isLoading}
-            />
-            <Tuile
-              libelle="Épargnes"
-              valeur={formatCurrency(p?.caisseEpargnes)}
-              icone="wallet-outline"
-              aide="Prête aux emprunts et aux retraits"
-              chargement={parametres.isLoading}
-            />
-            <Tuile
-              libelle="Solidarités"
-              valeur={formatCurrency(p?.caisseSolidarites)}
-              icone="heart-outline"
-              aide="Finance les aides"
-              chargement={parametres.isLoading}
-            />
-            <Tuile
-              libelle="Inscriptions"
-              valeur={formatCurrency(p?.caisseInscriptions)}
-              icone="person-add-outline"
-              chargement={parametres.isLoading}
-            />
-          </Grille>
+          <View style={styles.caisses}>
+            <Text style={styles.caissesLibelle}>Total des trois caisses</Text>
+            {parametres.isLoading ? (
+              <SkeletonLine width={220} height={36} style={{ backgroundColor: 'rgba(255,255,255,0.18)' }} />
+            ) : (
+              <Text style={styles.caissesTotal}>{formatCurrency(totalCaisses)}</Text>
+            )}
+            <View style={styles.repartition} accessibilityLabel="Répartition entre les trois caisses">
+              {repartition.map((c) => (
+                <View key={c.nom} style={{ flex: Math.max(c.valeur, 0.0001), backgroundColor: c.couleur }} />
+              ))}
+            </View>
+            {repartition.map((c) => (
+              <View key={c.nom} style={styles.legende}>
+                <View style={[styles.pastille, { backgroundColor: c.couleur }]} />
+                <Text style={styles.legendeNom}>{c.nom}</Text>
+                <Text style={styles.legendeValeur}>{formatCurrency(c.valeur)}</Text>
+              </View>
+            ))}
+          </View>
         )}
       </Section>
 
@@ -198,3 +197,14 @@ export default function TableauDeBord() {
     </Ecran>
   );
 }
+
+const styles = StyleSheet.create({
+  caisses: { backgroundColor: COLORS.ink, borderRadius: 26, padding: 20, gap: 12 },
+  caissesLibelle: { color: '#D9C2B0', fontSize: 13, fontWeight: '600' },
+  caissesTotal: { color: COLORS.white, fontSize: 36, fontWeight: '800', letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  repartition: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 2 },
+  legende: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  pastille: { width: 10, height: 10, borderRadius: 3 },
+  legendeNom: { flex: 1, color: '#E7DDD5', fontSize: 14 },
+  legendeValeur: { color: COLORS.white, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
+});

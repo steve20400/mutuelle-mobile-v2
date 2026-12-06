@@ -71,7 +71,7 @@ export function Ecran({ titre, sousTitre, children, retour = false, actualiser }
 
   return (
     <View style={styles.ecran}>
-      <View style={[styles.entete, { paddingTop: top + 12 }]}>
+      <View style={[styles.entete, { paddingTop: top + 14 }]}>
         {retour ? (
           <TouchableOpacity
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
@@ -79,7 +79,8 @@ export function Ecran({ titre, sousTitre, children, retour = false, actualiser }
             accessibilityRole="button"
             accessibilityLabel="Retour"
           >
-            <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+            <Ionicons name="chevron-back" size={24} color={COLORS.primary} />
+            <Text style={styles.retourTexte}>Retour</Text>
           </TouchableOpacity>
         ) : null}
         <View style={{ flex: 1 }}>
@@ -278,10 +279,10 @@ export function Segments<T extends string>({
 
 // ─── Encart d'information ────────────────────────────────────────────────────
 const TONS = {
-  info: { fond: '#EFF6FF', bord: '#BFDBFE', texte: '#1E3A8A', icone: 'information-circle' as Icone },
-  attention: { fond: '#FFFBEB', bord: '#FDE68A', texte: '#78350F', icone: 'alert-circle' as Icone },
-  succes: { fond: '#ECFDF5', bord: '#A7F3D0', texte: '#064E3B', icone: 'checkmark-circle' as Icone },
-  erreur: { fond: '#FEF2F2', bord: '#FECACA', texte: '#7F1D1D', icone: 'close-circle' as Icone },
+  info: { fond: '#EFF4FF', bord: '#C7D7FE', texte: '#1E3A8A', icone: 'information-circle' as Icone },
+  attention: { fond: '#F5F0FF', bord: '#DDD6FE', texte: '#5B21B6', icone: 'alert-circle' as Icone },
+  succes: { fond: '#FFF7ED', bord: '#FED7AA', texte: '#9A3412', icone: 'checkmark-circle' as Icone },
+  erreur: { fond: '#FFF1F2', bord: '#FECDD3', texte: '#881337', icone: 'close-circle' as Icone },
 };
 
 export function Encart({
@@ -405,72 +406,83 @@ export function LigneInfo({ libelle, valeur }: { libelle: string; valeur: string
 const styles = StyleSheet.create({
   ecran: { flex: 1, backgroundColor: COLORS.gray[50] },
   entete: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 16,
-    paddingBottom: 14,
+    backgroundColor: COLORS.gray[50],
+    paddingHorizontal: 20,
+    paddingBottom: 6,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  boutonEntete: { padding: 4 },
-  titre: { color: COLORS.white, fontSize: 19, fontWeight: '800' },
-  sousTitre: { color: '#C7D2E3', fontSize: 13, marginTop: 2 },
+  boutonEntete: { flexDirection: 'row', alignItems: 'center', marginLeft: -6, paddingVertical: 6, paddingRight: 8 },
+  retourTexte: { color: COLORS.primary, fontSize: 17 },
+  titre: { color: COLORS.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6 },
+  sousTitre: { color: COLORS.gray[600], fontSize: 14, marginTop: 3 },
   avatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: COLORS.primaryLight,
-    borderWidth: 1,
-    borderColor: '#3B5578',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   },
-  avatarTexte: { color: COLORS.white, fontWeight: '700', fontSize: 13 },
-  contenu: { padding: 16, gap: 18, paddingBottom: 40, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  avatarTexte: { color: COLORS.ink, fontWeight: '700', fontSize: 15 },
+  contenu: { paddingHorizontal: 20, paddingTop: 8, gap: 16, paddingBottom: 130, width: '100%', maxWidth: 720, alignSelf: 'center' },
   section: { gap: 10 },
   sectionEntete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitre: { fontSize: 15, fontWeight: '700', color: COLORS.gray[800] },
+  sectionTitre: { fontSize: 19, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.3 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tuile: { flexGrow: 1, flexBasis: '45%', gap: 6, padding: 14 },
   tuileHaut: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tuileLibelle: { fontSize: 12, color: COLORS.gray[500], fontWeight: '600', flex: 1 },
-  tuileValeur: { fontSize: 18, fontWeight: '800' },
-  tuileAide: { fontSize: 11, color: COLORS.gray[500] },
+  tuileLibelle: { fontSize: 12, color: COLORS.gray[600], fontWeight: '600', flex: 1 },
+  tuileValeur: { fontSize: 21, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  tuileAide: { fontSize: 12, color: COLORS.gray[600] },
   ligne: { gap: 8, padding: 14 },
   ligneHaut: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  ligneTitre: { fontSize: 14, fontWeight: '700', color: COLORS.gray[900] },
-  ligneSousTitre: { fontSize: 12, color: COLORS.gray[500] },
-  ligneMontant: { fontSize: 14, fontWeight: '800', color: COLORS.primary },
+  ligneTitre: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
+  ligneSousTitre: { fontSize: 13, color: COLORS.gray[600] },
+  ligneMontant: { fontSize: 15, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
   decision: { flexDirection: 'row', gap: 10, marginTop: 4 },
   segments: {
     flexDirection: 'row',
-    backgroundColor: COLORS.gray[200],
+    backgroundColor: '#EAE6E2',
     borderRadius: 12,
-    padding: 4,
-    gap: 4,
+    padding: 3,
+    gap: 3,
   },
-  segment: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
-  segmentChoisi: { backgroundColor: COLORS.white },
-  segmentTexte: { fontSize: 13, fontWeight: '600', color: COLORS.gray[600] },
-  segmentTexteChoisi: { color: COLORS.primary },
-  encart: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, borderWidth: 1 },
+  segment: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
+  segmentChoisi: {
+    backgroundColor: COLORS.white,
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  segmentTexte: { fontSize: 14, fontWeight: '600', color: COLORS.gray[600] },
+  segmentTexteChoisi: { color: COLORS.ink },
+  encart: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, borderWidth: 1 },
   encartTitre: { fontSize: 14, fontWeight: '700' },
-  encartTexte: { fontSize: 13, lineHeight: 19 },
-  encartAction: { fontSize: 13, fontWeight: '700', marginTop: 2 },
+  encartTexte: { fontSize: 14, lineHeight: 20 },
+  encartAction: { fontSize: 14, fontWeight: '700', marginTop: 2 },
   etat: { alignItems: 'center', padding: 24, gap: 8 },
-  etatTexte: { color: COLORS.gray[500], fontSize: 13 },
+  etatTexte: { color: COLORS.gray[600], fontSize: 13 },
   vide: { alignItems: 'center', padding: 20, gap: 6 },
-  videTexte: { color: COLORS.gray[500], fontSize: 13, textAlign: 'center' },
-  devise: { color: COLORS.gray[500], fontWeight: '700', fontSize: 12 },
+  videTexte: { color: COLORS.gray[600], fontSize: 13, textAlign: 'center' },
+  devise: { color: COLORS.gray[600], fontWeight: '700', fontSize: 13 },
   champDesactive: { opacity: 0.45 },
   ligneInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.gray[100],
+    borderBottomColor: COLORS.gray[200],
     gap: 12,
   },
-  ligneInfoLibelle: { color: COLORS.gray[500], fontSize: 13, flexShrink: 1 },
-  ligneInfoValeur: { color: COLORS.gray[900], fontSize: 13, fontWeight: '700', textAlign: 'right', flexShrink: 1 },
+  ligneInfoLibelle: { color: COLORS.gray[600], fontSize: 14, flexShrink: 1 },
+  ligneInfoValeur: { color: COLORS.ink, fontSize: 14, fontWeight: '700', textAlign: 'right', flexShrink: 1, fontVariant: ['tabular-nums'] },
 });

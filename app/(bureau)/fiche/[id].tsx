@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { Badge, Card } from '@/src/components/ui';
 import { Ecran, EtatRequete, Grille, Ligne, LigneInfo, Section, Segments, Tuile, Vide } from '@/src/components/kit';
@@ -53,6 +54,20 @@ export default function FicheMembre() {
                 <LigneInfo libelle="Dernière connexion" valeur={formatDate(m.dateDerniereConnexion)} />
               ) : null}
             </Card>
+            <View style={styles.contacts}>
+              {contactsDe(m.telephone, m.couriel).map((c) => (
+                <TouchableOpacity
+                  key={c.libelle}
+                  style={styles.contact}
+                  onPress={() => void Linking.openURL(c.lien)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${c.libelle} ${nomComplet(m)}`}
+                >
+                  <Feather name={c.icone} size={20} color={COLORS.primary} />
+                  <Text style={styles.contactTexte}>{c.libelle}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
             <Grille>
               <Tuile libelle="Épargne" valeur={formatCurrency(m.epargne)} icone="wallet-outline" />
               <Tuile libelle="Intérêts" valeur={formatCurrency(m.interet)} icone="trending-up-outline" couleur={COLORS.success} />
@@ -138,3 +153,32 @@ export default function FicheMembre() {
     </Ecran>
   );
 }
+
+/** Numéro camerounais au format international (237 suivi des 9 chiffres). */
+function international(telephone: string): string {
+  const chiffres = telephone.replace(/\D/g, '');
+  return chiffres.startsWith('237') ? chiffres : `237${chiffres}`;
+}
+
+function contactsDe(telephone: string, couriel: string) {
+  const numero = international(telephone);
+  return [
+    { libelle: 'Appeler', icone: 'phone' as const, lien: `tel:+${numero}` },
+    { libelle: 'WhatsApp', icone: 'message-circle' as const, lien: `https://wa.me/${numero}` },
+    { libelle: 'E-mail', icone: 'mail' as const, lien: `mailto:${couriel}` },
+  ];
+}
+
+const styles = StyleSheet.create({
+  contacts: { flexDirection: 'row', gap: 10 },
+  contact: {
+    flex: 1,
+    height: 60,
+    borderRadius: 16,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  contactTexte: { fontSize: 12, fontWeight: '600', color: COLORS.primary },
+});

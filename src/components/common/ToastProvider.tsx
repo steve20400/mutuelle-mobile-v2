@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToastStore, type Toast } from '@/src/store/toastStore';
 
 const TOAST_COLORS: Record<Toast['type'], { bg: string; text: string; border: string }> = {
-  success: { bg: '#ECFDF5', text: '#065F46', border: '#10B981' },
-  error:   { bg: '#FEF2F2', text: '#991B1B', border: '#EF4444' },
-  warning: { bg: '#FFFBEB', text: '#92400E', border: '#F59E0B' },
+  success: { bg: '#FFF7ED', text: '#9A3412', border: '#F97A00' },
+  error:   { bg: '#FFF1F2', text: '#881337', border: '#9F1239' },
+  warning: { bg: '#F5F0FF', text: '#5B21B6', border: '#6D28D9' },
   info:    { bg: '#EFF6FF', text: '#1E40AF', border: '#3B82F6' },
 };
 

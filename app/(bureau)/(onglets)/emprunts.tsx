@@ -34,6 +34,8 @@ export default function Emprunts() {
   const rembourses = liste.filter((p) => p.statut === 'rembourse');
   const affiches = vue === 'retard' ? enRetard : vue === 'rembourses' ? rembourses : enCours;
   const montantPenalite = Number(parametres.data?.montantPenaliteRetard ?? 0);
+  // Même calcul que le serveur : forfait + reste dû × taux d'intérêt des emprunts
+  const tauxPenalite = Number(parametres.data?.tauxInteretEmprunts ?? 0);
 
   const deciderRemboursement = async (r: Remboursement, accord: boolean) => {
     const quoi = `${formatCurrency(r.montant)} de ${nomComplet(r.pret.membre)}`;
@@ -50,7 +52,9 @@ export default function Emprunts() {
       titre: 'Appliquer une pénalité de retard',
       message:
         `${nomComplet(p.membre)} · reste ${formatCurrency(p.montantARembourser)}.\n` +
-        `Pénalité : ${formatCurrency(montantPenalite)} plus un pourcentage du reste dû.\n` +
+        `Forfait de retard : ${formatCurrency(montantPenalite)}\n` +
+        `Intérêt sur le reste (${(tauxPenalite * 100).toLocaleString('fr-FR')} % de ${formatCurrency(p.montantARembourser)}) : ${formatCurrency(Math.round(Number(p.montantARembourser) * tauxPenalite))}\n` +
+        `Total ajouté à la dette : ${formatCurrency(montantPenalite + Math.round(Number(p.montantARembourser) * tauxPenalite))}\n` +
         'Attention : chaque confirmation ajoute une nouvelle pénalité.',
       confirmer: 'Appliquer',
       destructif: true,

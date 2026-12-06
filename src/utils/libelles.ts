@@ -15,9 +15,9 @@ export interface Pastille {
   fond: string;
 }
 
-const ATTENTE = { couleur: '#92400E', fond: '#FEF3C7' };
-const SUCCES = { couleur: '#065F46', fond: '#D1FAE5' };
-const ECHEC = { couleur: '#991B1B', fond: '#FEE2E2' };
+const ATTENTE = { couleur: '#5B21B6', fond: '#F3E8FD' };
+const SUCCES = { couleur: '#9A3412', fond: '#FFEDD5' };
+const ECHEC = { couleur: '#9F1239', fond: '#FFE4E6' };
 const NEUTRE = { couleur: COLORS.gray[700], fond: COLORS.gray[100] };
 
 export const LIBELLE_ROLE: Record<Role, string> = {
@@ -121,8 +121,8 @@ export function lireMontant(saisie: string): number {
 /** Situation d'un membre vis-à-vis de ses obligations, pour les listes du bureau. */
 export function situationMembre(m: Membre): Pastille {
   if (!m.compteVerifie) return { libelle: 'Compte non activé', ...NEUTRE };
-  if (!m.inscriptionPayee) return { libelle: 'Inscription due', couleur: '#991B1B', fond: '#FEE2E2' };
-  if (Number(m.detteSolidarite) > 0) return { libelle: 'Solidarité due', couleur: '#92400E', fond: '#FEF3C7' };
+  if (!m.inscriptionPayee) return { libelle: 'Inscription due', ...ECHEC };
+  if (Number(m.detteSolidarite) > 0) return { libelle: 'Solidarité due', ...ATTENTE };
   if (Number(m.dette) > 0) return { libelle: 'Emprunt en cours', couleur: '#1E3A8A', fond: '#DBEAFE' };
-  return { libelle: 'En règle', couleur: '#065F46', fond: '#D1FAE5' };
+  return { libelle: 'En règle', ...SUCCES };
 }

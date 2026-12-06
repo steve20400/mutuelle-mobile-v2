@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { IconeOnglet, OPTIONS_BARRE, type NomIconeOnglet } from '@/src/components/common/IconeOnglet';
+import { BarreOnglets, type NomIconeOnglet } from '@/src/components/common/BarreOnglets';
 import { useIntitule } from '@/src/store/authStore';
 import type { IntitulePoste } from '@/src/api/types';
 
@@ -26,7 +26,14 @@ export default function OngletsBureau() {
 
   return (
     <Tabs
-      screenOptions={OPTIONS_BARRE}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => (
+        <BarreOnglets
+          {...props}
+          visibles={ONGLETS.filter((o) => intitule && o.roles.includes(intitule)).map((o) => o.name)}
+          icones={Object.fromEntries(ONGLETS.map((o) => [o.name, o.icone]))}
+        />
+      )}
     >
       {ONGLETS.map((o) => (
         <Tabs.Screen
@@ -35,7 +42,6 @@ export default function OngletsBureau() {
           options={{
             title: o.title,
             href: intitule && o.roles.includes(intitule) ? undefined : null,
-            tabBarIcon: ({ focused, color }) => <IconeOnglet nom={o.icone} actif={focused} couleur={color} />,
           }}
         />
       ))}

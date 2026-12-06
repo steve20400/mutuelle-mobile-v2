@@ -26,6 +26,13 @@ remboursement) est déclaré par le membre puis validé par le trésorier. Toute
 sortie (aide, retrait, emprunt) est examinée par le SG puis payée par le
 trésorier ; pour une aide ou un retrait, le membre confirme ensuite la réception.
 
+## Deux versions à l'issue de la phase 1
+
+- `main` : le design actuel (bleu nuit), application « Mutuelle ENSPY ».
+- `phase1/version2` : le design aux couleurs de l'ENSPY (orange) des maquettes, application
+  « Mutuelle ENSPY v2 » (identifiant Android `cm.enspy.mutuelle.v2`) : elle s'installe à côté de la
+  première. Même back-end, même base de données ; seule l'interface change.
+
 ## Organisation du code
 
 ```

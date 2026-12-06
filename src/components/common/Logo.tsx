@@ -4,11 +4,12 @@ import { Image, type ImageStyle, type StyleProp } from 'react-native';
 const SOURCES = {
   couleur: require('@/assets/images/logo.png'),
   blanc: require('@/assets/images/logo-blanc.png'),
+  sombre: require('@/assets/images/logo-sombre.png'),
 };
 
 /**
  * Symbole de la mutuelle : trois arcs, un par caisse (inscription, solidarité, épargne),
- * autour d'un point, le membre. « blanc » pour les fonds foncés.
+ * autour d'un point, le membre. « blanc » sur fond orange, « sombre » sur fond brun foncé.
  */
 export function Logo({
   taille = 72,

@@ -25,26 +25,34 @@ export const SECURE_STORE_KEYS = {
 
 export const PIN_LENGTH = 4;
 
+/**
+ * Couleurs de la version 2, tirées du sceau de l'ENSPY (orange) : l'orange vif marque l'application,
+ * l'orange profond porte les boutons et les textes (5,6:1 sur blanc). L'attente est en violet et
+ * l'alerte en grenat, pour ne pas les confondre avec l'orange.
+ */
 export const COLORS = {
-  primary: '#0D1F3C',
-  primaryLight: '#1A3357',
-  accent: '#2DD4BF',
-  success: '#10B981',
-  warning: '#F59E0B',
-  error: '#EF4444',
-  info: '#3B82F6',
+  primary: '#C2410C',
+  primaryLight: '#9A3412',
+  primaryTint: '#FFEDD5',
+  accent: '#F97A00',
+  ink: '#1C1917',
+  dark: '#2A1406',
+  success: '#9A3412',
+  warning: '#6D28D9',
+  error: '#9F1239',
+  info: '#1D4ED8',
   white: '#FFFFFF',
   black: '#000000',
   gray: {
-    50: '#F9FAFB',
-    100: '#F3F4F6',
-    200: '#E5E7EB',
-    300: '#D1D5DB',
-    400: '#9CA3AF',
-    500: '#6B7280',
-    600: '#4B5563',
-    700: '#374151',
-    800: '#1F2937',
-    900: '#111827',
+    50: '#F5F4F2',
+    100: '#F0EEEB',
+    200: '#E7E3DF',
+    300: '#D6D1CC',
+    400: '#A8A29E',
+    500: '#6E6762',
+    600: '#57534E',
+    700: '#44403C',
+    800: '#292524',
+    900: '#1C1917',
   },
 } as const;
