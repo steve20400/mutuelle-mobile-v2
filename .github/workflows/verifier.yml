@@ -1,0 +1,40 @@
+name: Verifier l'application
+
+# A chaque poussee : types TypeScript, regles ESLint et assemblage complet du bundle
+# JavaScript Android (quelques minutes), sans construire l'APK.
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore:
+      - "**.md"
+  pull_request:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://mutuelle-back-v2.onrender.com' }}
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Verifier les types
+        run: npx tsc --noEmit
+
+      - name: Verifier les regles ESLint
+        run: npx expo lint
+
+      - name: Assembler le bundle Android
+        run: npx expo export --platform android --output-dir dist

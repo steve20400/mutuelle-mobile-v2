@@ -1,80 +1,57 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
-import { authRepository } from '@/src/api/repositories/authRepository';
-import { useAuthStore } from '@/src/store/authStore';
-import { useContextStore } from '@/src/store/contextStore';
-import { useToast } from '@/src/store/toastStore';
-import { queryClient } from '@/src/lib/queryClient';
-import { SECURE_STORE_KEYS } from '@/src/constants'; // utilisé par useForgotPIN
-import type { LoginRequest } from '@/src/types';
+import { api } from '@/src/api/services';
+import { reveillerServeur } from '@/src/api/client';
+import { clearPIN } from '@/src/hooks/usePIN';
+import { useAuthStore, type TypeCompte } from '@/src/store/authStore';
 
-export function useLogin() {
-  const router = useRouter();
-  const { setFromLogin } = useAuthStore();
-  const { fetchContext } = useContextStore();
-  const { error: showError } = useToast();
-
-  return useMutation({
-    mutationFn: (payload: LoginRequest) => authRepository.login(payload),
-    onSuccess: async (response) => {
-      const data = response.data;
-      await setFromLogin(data);
-      await fetchContext();
-      router.replace('/(auth)/pin' as never);
-    },
-    onError: (err: unknown) => {
-      const msg = (err as { message?: string })?.message ?? 'Identifiants incorrects';
-      showError(msg);
-    },
-  });
+interface Identifiants {
+  type: TypeCompte;
+  login: string;
+  motDePasse: string;
 }
 
-export function useLogout() {
+/** Connexion membre (courriel) ou bureau (identifiant du poste), puis création ou saisie du PIN. */
+export function useConnexion() {
   const router = useRouter();
-  const { logout } = useAuthStore();
-  const { clearContext } = useContextStore();
-  const { error: showError } = useToast();
+  const client = useQueryClient();
+  const connecterMembre = useAuthStore((s) => s.connecterMembre);
+  const connecterBureau = useAuthStore((s) => s.connecterBureau);
 
   return useMutation({
-    mutationFn: async () => {
-      try {
-        await authRepository.logout();
-      } catch {
-        // Ignore les erreurs réseau lors du logout
+    meta: { erreurLocale: true },
+    mutationFn: async ({ type, login, motDePasse }: Identifiants) => {
+      const identifiant = login.trim();
+      await reveillerServeur();
+      if (type === 'membre') {
+        await connecterMembre(await api.auth.connexionMembre(identifiant.toLowerCase(), motDePasse));
+      } else {
+        await connecterBureau(await api.auth.connexionBureau(identifiant, motDePasse));
       }
-      await logout();
-      clearContext();
-      // Le PIN est conservé — seul "Code PIN oublié" le supprime
-      // queryClient.clear() est déplacé dans onSuccess pour ne pas
-      // annuler la mutation en cours (MutationCache.clear() interrompt tout)
     },
     onSuccess: () => {
-      queryClient.clear();
-      router.replace('/(auth)/login' as never);
-    },
-    onError: (err: unknown) => {
-      const msg = (err as { message?: string })?.message ?? 'Erreur lors de la deconnexion';
-      showError(msg);
+      client.clear();
+      router.replace('/(auth)/pin');
     },
   });
 }
 
-export function useForgotPIN() {
+export function useDeconnexion() {
   const router = useRouter();
-  const { logout } = useAuthStore();
-  const { clearContext } = useContextStore();
-
+  const client = useQueryClient();
+  const logout = useAuthStore((s) => s.logout);
   return async () => {
-    try {
-      await authRepository.logout();
-    } catch {
-      // silent
-    }
     await logout();
-    clearContext();
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.PIN);
-    queryClient.clear();
+    client.clear();
     router.replace('/(auth)/login');
+  };
+}
+
+/** PIN oublié : on efface le PIN et la session, l'utilisateur se reconnecte et en crée un nouveau. */
+export function useForgotPIN() {
+  const deconnecter = useDeconnexion();
+  return async () => {
+    await clearPIN();
+    await deconnecter();
   };
 }

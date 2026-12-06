@@ -1,87 +1,125 @@
 import { create } from 'zustand';
-import * as SecureStore from 'expo-secure-store';
 import { SECURE_STORE_KEYS } from '@/src/constants';
-import type { BackendRole, LoginResponseDto } from '@/src/types';
+import { stockage } from '@/src/lib/storage';
+import { effacerJetons, enregistrerJetons, surSessionExpiree } from '@/src/api/client';
+import type { IntitulePoste, Membre, Poste, ReponseConnexion, Role } from '@/src/api/types';
 
-interface AuthUser {
-  authId: number;
-  role: BackendRole;
-  userRefId: number;
-  email: string;
+export type TypeCompte = 'membre' | 'bureau';
+
+/**
+ * Session ouverte sur le téléphone.
+ * Connexion membre : `membre` est le membre connecté.
+ * Connexion bureau : `poste` est le poste (SG, trésorier...) et `membre` la personne qui l'occupe.
+ */
+export interface Session {
+  type: TypeCompte;
+  membre: Membre;
+  poste: Poste | null;
 }
 
+type Etat = 'initialisation' | 'deconnecte' | 'connecte';
+
 interface AuthState {
-  user: AuthUser | null;
-  isLoading: boolean;
+  etat: Etat;
+  session: Session | null;
   isAuthenticated: boolean;
   isLocked: boolean;
 
   initialize: () => Promise<void>;
-  setFromLogin: (data: LoginResponseDto) => Promise<void>;
+  connecterMembre: (reponse: ReponseConnexion<Membre>) => Promise<void>;
+  connecterBureau: (reponse: ReponseConnexion<Poste>) => Promise<void>;
+  /** Met à jour la copie locale du membre connecté (activation, inscription payée...). */
+  mettreAJourMembre: (membre: Membre) => Promise<void>;
   logout: () => Promise<void>;
   lock: () => void;
   unlock: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-  user: null,
-  isLoading: true,
+async function memoriser(session: Session | null) {
+  if (session) await stockage.ecrire(SECURE_STORE_KEYS.SESSION, JSON.stringify(session));
+  else await stockage.effacer(SECURE_STORE_KEYS.SESSION);
+}
+
+export const useAuthStore = create<AuthState>((set, get) => ({
+  etat: 'initialisation',
+  session: null,
   isAuthenticated: false,
   isLocked: false,
 
   initialize: async () => {
     try {
-      const token = await SecureStore.getItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
-      if (token) {
-        // On a un token — l'utilisateur est potentiellement connecté.
-        // Le contexte complet sera chargé par useContextStore.
-        set({ isAuthenticated: true });
+      const brut = await stockage.lire(SECURE_STORE_KEYS.SESSION);
+      const session = brut ? (JSON.parse(brut) as Session) : null;
+      if (session?.membre?.id) {
+        set({ etat: 'connecte', session, isAuthenticated: true });
+        return;
       }
-    } catch (error) {
-      console.error('Auth initialization failed:', error);
-    } finally {
-      set({ isLoading: false });
+    } catch {
+      // session illisible : on repart de zéro
     }
+    set({ etat: 'deconnecte', session: null, isAuthenticated: false });
   },
 
-  setFromLogin: async (data: LoginResponseDto) => {
-    await SecureStore.setItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN, data.accessToken);
-    await SecureStore.setItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN, data.refreshToken);
+  connecterMembre: async (reponse) => {
+    const session: Session = { type: 'membre', membre: reponse.data, poste: null };
+    await enregistrerJetons(reponse.token, reponse.refreshToken);
+    await memoriser(session);
+    set({ etat: 'connecte', session, isAuthenticated: true, isLocked: false });
+  },
 
-    set({
-      user: {
-        authId: data.authId,
-        role: data.role,
-        userRefId: data.userRefId,
-        email: data.email,
-      },
-      isAuthenticated: true,
-    });
+  connecterBureau: async (reponse) => {
+    const session: Session = { type: 'bureau', membre: reponse.data.membre, poste: reponse.data };
+    await enregistrerJetons(reponse.token, reponse.refreshToken);
+    await memoriser(session);
+    set({ etat: 'connecte', session, isAuthenticated: true, isLocked: false });
+  },
+
+  mettreAJourMembre: async (membre) => {
+    const actuelle = get().session;
+    if (!actuelle || actuelle.membre.id !== membre.id) return;
+    const session: Session = { ...actuelle, membre };
+    // L'état d'abord : les gardes de navigation lisent la session sans attendre l'écriture sur disque.
+    set({ session });
+    await memoriser(session);
   },
 
   logout: async () => {
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
-    set({ user: null, isAuthenticated: false, isLocked: false });
+    await effacerJetons();
+    await memoriser(null);
+    set({ etat: 'deconnecte', session: null, isAuthenticated: false, isLocked: false });
   },
 
   lock: () => set({ isLocked: true }),
   unlock: () => set({ isLocked: false }),
 }));
 
+// Jeton de renouvellement refusé : on ferme la session.
+surSessionExpiree(() => {
+  void useAuthStore.getState().logout();
+});
+
 // ─── Sélecteurs ──────────────────────────────────────────────────────────────
 
-export const useCurrentRole = (): BackendRole | null =>
-  useAuthStore((s) => s.user?.role ?? null);
+export const useSession = () => useAuthStore((s) => s.session);
 
-export const useIsAdmin = () =>
-  useAuthStore((s) => s.user?.role === 'ADMIN' || s.user?.role === 'SUPER_ADMIN');
+export function roleDe(session: Session | null): Role | null {
+  if (!session) return null;
+  return session.type === 'membre' ? 'MEMBRE' : (session.poste?.intitule ?? null);
+}
 
-export const useIsPresident = () =>
-  useAuthStore((s) => s.user?.role === 'PRESIDENT');
+export const useRole = (): Role | null => useAuthStore((s) => roleDe(s.session));
 
-export const useIsTresorier = () =>
-  useAuthStore((s) => s.user?.role === 'TRESORIER');
+export const useIntitule = (): IntitulePoste | null =>
+  useAuthStore((s) => (s.session?.type === 'bureau' ? (s.session.poste?.intitule ?? null) : null));
 
-export const useIsMember = () =>
-  useAuthStore((s) => s.user?.role === 'MEMBER');
+/** Identifiant du membre connecté (ou du membre occupant le poste). */
+export const useMembreId = (): string | null => useAuthStore((s) => s.session?.membre.id ?? null);
+
+/** Écran d'arrivée selon le type de compte et l'avancement du membre. */
+export function destinationApresConnexion(session: Session | null): string {
+  if (!session) return '/(auth)/login';
+  if (session.type === 'bureau') return '/(bureau)/(onglets)/tableau-de-bord';
+  if (!session.membre.compteVerifie) return '/(membre)/activer';
+  if (!session.membre.inscriptionPayee) return '/(membre)/inscription';
+  return '/(membre)/(onglets)/accueil';
+}

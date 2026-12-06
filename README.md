@@ -1,30 +1,67 @@
-# Mutuelle Mobile — Frontend
+# Mutuelle ENSPY — application mobile (v2)
 
-App mobile Expo / React Native du projet Mutuelle Mobile.
+Application Expo / React Native de la mutuelle, branchée sur le back-end
+[`mutuelle-back-v2`](https://github.com/steve20400/mutuelle-back-v2) (Spring Boot,
+routes en français sous `/api`). La version 2.0.0 est une refonte : l'ancienne
+application (v1.0.0) appelait un autre back-end, au modèle différent (sessions,
+bilans), dont il ne restait aucune route compatible.
 
-## Lancer en local
+## Deux connexions, cinq rôles
 
-```bash
-npm install
-npx expo start
+| Connexion | Rôle | Onglets |
+|---|---|---|
+| Membre (courriel) | Membre | Accueil · Versements · Emprunts · Aides et retraits |
+| Bureau (identifiant du poste) | Secrétaire général | Accueil · Membres · Sorties · Emprunts · Gestion |
+| | Trésorier | Accueil · Membres · Versements · Sorties · Emprunts |
+| | Président, commissaire aux comptes | Accueil · Membres · Versements · Sorties · Emprunts (consultation) |
+
+Le compte (identité, mot de passe, code PIN, déconnexion) s'ouvre depuis l'avatar en haut à droite.
+
+**Parcours d'un nouveau membre** : le SG l'enregistre (mot de passe provisoire
+`MonMot2Passe!`) → première connexion, le membre choisit son mot de passe → il
+déclare le paiement de son inscription → le trésorier valide → accès complet.
+
+**Circuit de l'argent** : tout versement (épargne, solidarité, inscription,
+remboursement) est déclaré par le membre puis validé par le trésorier. Toute
+sortie (aide, retrait, emprunt) est examinée par le SG puis payée par le
+trésorier ; pour une aide ou un retrait, le membre confirme ensuite la réception.
+
+## Organisation du code
+
+```
+app/                      écrans (expo-router)
+  (auth)/                 connexion membre/bureau, code PIN
+  (membre)/               activation, inscription, puis onglets du membre
+  (bureau)/               onglets du bureau filtrés par rôle, fiche membre, nouveau membre
+  compte.tsx              compte, commun aux deux connexions
+src/api/                  client HTTP (jeton, renouvellement, erreurs), routes, types
+src/hooks/useDonnees.ts   lectures et actions (TanStack Query)
+src/store/authStore.ts    session : type de compte, membre, poste, verrouillage
+src/components/kit.tsx    briques d'écran (en-tête, tuiles, listes, encarts, segments)
+src/utils/libelles.ts     libellés et couleurs des statuts
 ```
 
-Puis ouvrir l'app sur un [development build](https://docs.expo.dev/develop/development-builds/introduction/),
-un émulateur Android/iOS, ou [Expo Go](https://expo.dev/go).
+## Configuration
 
-Renseigner `EXPO_PUBLIC_API_URL` dans `.env.local` selon la cible :
+L'adresse du back-end est lue **à la compilation** dans `EXPO_PUBLIC_API_URL`
+(par défaut `https://mutuelle-back-v2.onrender.com`). Les jetons JWT renvoyés à la
+connexion sont envoyés à chaque requête et renouvelés par `POST /api/auth/refresh`,
+ce qui permet d'activer `SECURITE_JWT_OBLIGATOIRE` côté back-end sans modifier l'application.
 
-- Device physique (même Wi-Fi que le backend) : `http://<IP-machine-hôte>:8080`
-- Émulateur Android : `http://10.0.2.2:8080`
-- Simulateur iOS : `http://localhost:8080`
-- Backend lancé via le `docker compose up --build` à la racine du repo : `http://localhost:8080`
+## Intégration continue
 
-## Lancer en mode web (Docker)
+- `verifier.yml` : à chaque poussée, types TypeScript, ESLint et assemblage du
+  bundle JavaScript Android.
+- `build-apk.yml` : APK Android en artefact, sur `main`, les branches `refonte/*`
+  et chaque étiquette `v*`.
 
-Voir le `docker-compose.yml` à la racine du repo — `docker compose up --build` lance le front
-en mode web (`expo start --web`) avec le backend et la base de données.
+Rien n'est compilé en local : il suffit de pousser, puis de récupérer l'APK dans
+l'onglet Actions.
 
-## Ressources Expo
+## Versions
 
-- [Documentation Expo](https://docs.expo.dev/)
-- [Routing par fichiers](https://docs.expo.dev/router/introduction)
+Numérotation `MAJEUR.MINEUR.CORRECTIF`. Une branche courte par évolution,
+fusionnée dans `main` avec `--no-ff`, puis étiquetée.
+
+- `v1.0.0` : application du cours, branchée sur l'ancien back-end.
+- `v2.0.0` : refonte sur `mutuelle-back-v2`.
