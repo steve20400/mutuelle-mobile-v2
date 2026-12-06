@@ -1,0 +1,61 @@
+name: Build Windows
+
+# Produit la version Windows : l'export web de l'application, emballé dans une fenêtre
+# Electron. Deux fichiers en artefact : un installateur et une version portable
+# (un seul .exe, sans installation).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "feat/version-windows"]
+    tags: ["v*"]
+    paths-ignore:
+      - "**.md"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://mutuelle-back-v2.onrender.com' }}
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installer les dependances de l'application
+        run: npm ci
+
+      - name: Assembler la version web
+        run: npx expo export --platform web --output-dir dist
+
+      - name: Preparer le dossier de l'application Windows
+        shell: bash
+        run: |
+          rm -rf desktop/app
+          cp -r dist desktop/app
+          cp assets/images/icon.png desktop/icone.png
+          test -f desktop/app/index.html
+
+      - name: Installer Electron
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Construire les executables Windows
+        working-directory: desktop
+        run: npx electron-builder --win --publish never
+
+      - name: Publier les executables en artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutuelle-windows-${{ github.sha }}
+          path: desktop/sortie/*.exe
+          if-no-files-found: error
+          retention-days: 30

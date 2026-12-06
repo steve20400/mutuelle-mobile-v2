@@ -41,3 +41,9 @@ app-example
 # generated native folders
 /ios
 /android
+
+# version Windows (construite par GitHub Actions)
+/desktop/node_modules
+/desktop/app
+/desktop/sortie
+/desktop/icone.png

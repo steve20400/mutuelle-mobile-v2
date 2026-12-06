@@ -55,6 +55,12 @@ ce qui permet d'activer `SECURITE_JWT_OBLIGATOIRE` côté back-end sans modifier
 - `build-apk.yml` : APK Android en artefact, sur `main`, les branches `refonte/*`
   et chaque étiquette `v*`.
 
+- `build-windows.yml` : version Windows (installateur et version portable `.exe`), sur `main`
+  et chaque étiquette `v*`. C'est l'export web de l'application dans une fenêtre Electron
+  (`desktop/main.js`) : le même code, sans application à part. Les exécutables ne sont pas
+  signés : au premier lancement, Windows SmartScreen affiche « Windows a protégé votre
+  ordinateur » ; cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
+
 Rien n'est compilé en local : il suffit de pousser, puis de récupérer l'APK dans
 l'onglet Actions.
 
