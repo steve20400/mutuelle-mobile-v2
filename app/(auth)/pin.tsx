@@ -9,6 +9,7 @@ import {
 import { Redirect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, PIN_LENGTH } from '@/src/constants';
+import { Logo } from '@/src/components/common/Logo';
 import { savePIN, verifyPIN, hasPIN } from '@/src/hooks/usePIN';
 import { useForgotPIN } from '@/src/hooks/useAuth';
 import { destinationApresConnexion, useAuthStore } from '@/src/store/authStore';
@@ -119,9 +120,7 @@ export default function PinScreen() {
     <View style={styles.screen}>
     <View style={styles.container}>
       <View style={styles.header}>
-        <View style={styles.logoContainer}>
-          <Text style={styles.logoText}>M</Text>
-        </View>
+        <Logo taille={64} />
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
@@ -196,16 +195,6 @@ const styles = StyleSheet.create({
     gap: 32,
   },
   header: { alignItems: 'center', gap: 8 },
-  logoContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 18,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  logoText: { color: COLORS.white, fontSize: 28, fontWeight: '800' },
   title: { fontSize: 20, fontWeight: '700', color: COLORS.gray[900], textAlign: 'center' },
   subtitle: { fontSize: 14, color: COLORS.gray[500], textAlign: 'center' },
   dotsContainer: { flexDirection: 'row', gap: 16 },

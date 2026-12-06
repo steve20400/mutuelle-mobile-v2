@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, PIN_LENGTH } from '@/src/constants';
+import { Logo } from '@/src/components/common/Logo';
 import { verifyPIN } from '@/src/hooks/usePIN';
 import { useAuthStore } from '@/src/store/authStore';
 import { useForgotPIN } from '@/src/hooks/useAuth';
@@ -82,9 +83,7 @@ export function LockScreen({ visible }: LockScreenProps) {
       <View style={styles.container}>
         {/* Logo */}
         <View style={styles.header}>
-          <View style={styles.logo}>
-            <Text style={styles.logoText}>M</Text>
-          </View>
+          <Logo taille={64} />
           <Text style={styles.title}>Application verrouillée</Text>
           <Text style={styles.subtitle}>Entrez votre code PIN pour continuer</Text>
         </View>
@@ -157,16 +156,6 @@ const styles = StyleSheet.create({
     gap: 32,
   },
   header: { alignItems: 'center', gap: 8 },
-  logo: {
-    width: 64,
-    height: 64,
-    borderRadius: 18,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  logoText: { color: COLORS.white, fontSize: 28, fontWeight: '800' },
   title: { fontSize: 20, fontWeight: '700', color: COLORS.gray[900], textAlign: 'center' },
   subtitle: { fontSize: 14, color: COLORS.gray[500], textAlign: 'center' },
   dots: { flexDirection: 'row', gap: 16 },

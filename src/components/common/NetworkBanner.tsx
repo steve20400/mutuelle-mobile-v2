@@ -1,62 +1,68 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Text, View, StyleSheet } from 'react-native';
+import { Animated, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useNetworkStore } from '@/src/store/networkStore';
-import { COLORS } from '@/src/constants';
 
-const BANNER_HEIGHT = 44;
+/** Hauteur réservée à la barre d'onglets : la pastille se pose juste au-dessus. */
+const ESPACE_ONGLETS = 72;
 
+/**
+ * Signale la perte de connexion sans rien masquer : une pastille posée en bas de l'écran,
+ * au-dessus de la barre d'onglets, qui laisse l'en-tête et le bouton du profil accessibles.
+ * Elle ne capte aucun toucher et disparaît dès qu'une requête aboutit de nouveau.
+ */
 export function NetworkBanner() {
   const isOffline = useNetworkStore((s) => s.isOffline);
-  const insets = useSafeAreaInsets();
-  const translateY = useRef(new Animated.Value(-(BANNER_HEIGHT + insets.top))).current;
+  const { bottom } = useSafeAreaInsets();
+  const apparition = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.spring(translateY, {
-      toValue: isOffline ? 0 : -(BANNER_HEIGHT + insets.top),
+    Animated.spring(apparition, {
+      toValue: isOffline ? 1 : 0,
       useNativeDriver: true,
-      bounciness: 4,
+      speed: 18,
+      bounciness: 0,
     }).start();
-  }, [isOffline, insets.top, translateY]);
+  }, [isOffline, apparition]);
 
   return (
     <Animated.View
-      style={[
-        styles.banner,
-        { paddingTop: insets.top, transform: [{ translateY }] },
-      ]}
       pointerEvents="none"
+      accessibilityLiveRegion="polite"
+      accessibilityElementsHidden={!isOffline}
+      style={[
+        styles.pastille,
+        {
+          bottom: bottom + ESPACE_ONGLETS,
+          opacity: apparition,
+          transform: [{ translateY: apparition.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }],
+        },
+      ]}
     >
-      <View style={styles.inner}>
-        <Ionicons name="wifi-outline" size={16} color={COLORS.white} />
-        <Text style={styles.text}>Pas de connexion · Vérifiez votre réseau</Text>
-      </View>
+      <Feather name="wifi-off" size={15} color="#FCA5A5" />
+      <Text style={styles.texte}>Hors connexion · nouvel essai automatique</Text>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  banner: {
+  pastille: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#DC2626',
-    zIndex: 9999,
-    elevation: 20,
-  },
-  inner: {
-    height: BANNER_HEIGHT,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 20,
+    backgroundColor: 'rgba(17,24,39,0.92)',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 8,
+    zIndex: 9999,
   },
-  text: {
-    color: COLORS.white,
-    fontSize: 13,
-    fontWeight: '600',
-  },
+  texte: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
 });

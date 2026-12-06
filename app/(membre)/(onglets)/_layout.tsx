@@ -1,16 +1,13 @@
 import React from 'react';
 import { Redirect, Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { COLORS } from '@/src/constants';
+import { IconeOnglet, OPTIONS_BARRE, type NomIconeOnglet } from '@/src/components/common/IconeOnglet';
 import { useAuthStore } from '@/src/store/authStore';
 
-type Icone = React.ComponentProps<typeof Ionicons>['name'];
-
-const ONGLETS: { name: string; title: string; icone: Icone; iconeActive: Icone }[] = [
-  { name: 'accueil', title: 'Accueil', icone: 'home-outline', iconeActive: 'home' },
-  { name: 'mes-versements', title: 'Versements', icone: 'wallet-outline', iconeActive: 'wallet' },
-  { name: 'mes-emprunts', title: 'Emprunts', icone: 'cash-outline', iconeActive: 'cash' },
-  { name: 'mes-demandes', title: 'Aides et retraits', icone: 'hand-left-outline', iconeActive: 'hand-left' },
+const ONGLETS: { name: string; title: string; icone: NomIconeOnglet }[] = [
+  { name: 'accueil', title: 'Accueil', icone: 'home' },
+  { name: 'mes-versements', title: 'Versements', icone: 'credit-card' },
+  { name: 'mes-emprunts', title: 'Emprunts', icone: 'dollar-sign' },
+  { name: 'mes-demandes', title: 'Aides et retraits', icone: 'heart' },
 ];
 
 export default function OngletsMembre() {
@@ -22,12 +19,7 @@ export default function OngletsMembre() {
 
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.gray[400],
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-      }}
+      screenOptions={OPTIONS_BARRE}
     >
       {ONGLETS.map((o) => (
         <Tabs.Screen
@@ -35,9 +27,7 @@ export default function OngletsMembre() {
           name={o.name}
           options={{
             title: o.title,
-            tabBarIcon: ({ focused, color, size }) => (
-              <Ionicons name={focused ? o.iconeActive : o.icone} size={size} color={color} />
-            ),
+            tabBarIcon: ({ focused, color }) => <IconeOnglet nom={o.icone} actif={focused} couleur={color} />,
           }}
         />
       ))}

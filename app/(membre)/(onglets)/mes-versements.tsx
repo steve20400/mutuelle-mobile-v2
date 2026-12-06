@@ -88,22 +88,42 @@ export default function MesVersements() {
             <ChampMontant label="Montant versé" valeur={saisie} onChange={setSaisie} erreur={erreur} />
             <Button label="Déclarer le versement" onPress={declarer} isLoading={verser.isPending} disabled={exerciceFerme} />
           </Section>
-        ) : detteSolidarite <= 0 ? (
-          <Encart ton="succes" titre="Solidarité à jour" texte="Votre cotisation de solidarité est réglée pour cet exercice." />
         ) : (
           <Section titre="Payer ma cotisation de solidarité">
-            <Encart
-              ton="attention"
-              texte={`Reste à payer : ${formatCurrency(detteSolidarite)}. Vous pouvez payer en plusieurs fois.`}
+            {detteSolidarite <= 0 ? (
+              <Encart
+                ton="succes"
+                titre="Solidarité entièrement versée"
+                texte="Votre cotisation de solidarité est réglée pour cet exercice : il n'y a plus rien à verser."
+              />
+            ) : (
+              <Encart
+                ton="attention"
+                texte={`Reste à payer : ${formatCurrency(detteSolidarite)}. Vous pouvez payer en plusieurs fois.`}
+              />
+            )}
+            <ChampMontant
+              label="Montant versé"
+              valeur={detteSolidarite <= 0 ? '' : saisie}
+              onChange={setSaisie}
+              erreur={detteSolidarite <= 0 ? undefined : erreur}
+              desactive={detteSolidarite <= 0}
+              aide={detteSolidarite <= 0 ? 'Saisie fermée : la solidarité est déjà entièrement versée.' : undefined}
             />
-            <ChampMontant label="Montant versé" valeur={saisie} onChange={setSaisie} erreur={erreur} />
+            {detteSolidarite > 0 ? (
+              <Button
+                label={`Tout payer (${formatCurrency(detteSolidarite)})`}
+                variant="secondary"
+                size="sm"
+                onPress={() => setSaisie(String(detteSolidarite))}
+              />
+            ) : null}
             <Button
-              label={`Tout payer (${formatCurrency(detteSolidarite)})`}
-              variant="secondary"
-              size="sm"
-              onPress={() => setSaisie(String(detteSolidarite))}
+              label="Déclarer le versement"
+              onPress={declarer}
+              isLoading={verser.isPending}
+              disabled={exerciceFerme || detteSolidarite <= 0}
             />
-            <Button label="Déclarer le versement" onPress={declarer} isLoading={verser.isPending} disabled={exerciceFerme} />
           </Section>
         )}
       </EtatRequete>

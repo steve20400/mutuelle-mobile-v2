@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Input } from '@/src/components/ui';
 import { Encart, Segments } from '@/src/components/kit';
+import { Logo } from '@/src/components/common/Logo';
 import { APP_NAME, COLORS } from '@/src/constants';
 import { useConnexion } from '@/src/hooks/useAuth';
 import { messageErreur } from '@/src/api/client';
@@ -37,6 +38,17 @@ export default function LoginScreen() {
   const [voir, setVoir] = useState(false);
   const [erreurs, setErreurs] = useState<{ login?: string; motDePasse?: string }>({});
   const [lent, setLent] = useState(false);
+  const [clavierOuvert, setClavierOuvert] = useState(false);
+
+  // Clavier ouvert : l'en-tête se réduit pour que les champs restent visibles au-dessus du clavier.
+  useEffect(() => {
+    const ouvert = Keyboard.addListener('keyboardDidShow', () => setClavierOuvert(true));
+    const ferme = Keyboard.addListener('keyboardDidHide', () => setClavierOuvert(false));
+    return () => {
+      ouvert.remove();
+      ferme.remove();
+    };
+  }, []);
 
   // Au-delà de 6 secondes, on explique que le serveur gratuit se réveille.
   useEffect(() => {
@@ -70,14 +82,14 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={styles.logo}>
-            <Text style={styles.logoText}>M</Text>
-          </View>
+          <Logo taille={clavierOuvert ? 44 : 76} />
           <Text style={styles.appName}>{APP_NAME}</Text>
-          <Text style={styles.subtitle}>Épargne, solidarité et emprunts entre membres</Text>
+          {clavierOuvert ? null : (
+            <Text style={styles.subtitle}>Épargne, solidarité et emprunts entre membres</Text>
+          )}
         </View>
 
         <View style={styles.form}>
@@ -151,21 +163,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray[50],
     padding: 24,
     justifyContent: 'center',
-    gap: 28,
+    gap: 24,
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
   },
   header: { alignItems: 'center', gap: 8 },
-  logo: {
-    width: 72,
-    height: 72,
-    borderRadius: 20,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoText: { color: COLORS.white, fontSize: 32, fontWeight: '800' },
   appName: { fontSize: 24, fontWeight: '800', color: COLORS.primary },
   subtitle: { fontSize: 13, color: COLORS.gray[500], textAlign: 'center' },
   form: { gap: 16 },

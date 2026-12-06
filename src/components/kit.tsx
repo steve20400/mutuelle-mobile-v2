@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  KeyboardAvoidingView,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -9,7 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, Button, Card, Input } from '@/src/components/ui';
 import { SkeletonGroupe, SkeletonLine } from '@/src/components/common/Loader';
@@ -37,6 +38,25 @@ export function Ecran({ titre, sousTitre, children, retour = false, actualiser }
   const router = useRouter();
   const membre = useAuthStore((s) => s.session?.membre);
   const [enCours, setEnCours] = useState(false);
+
+  // Les onglets restent montés : sans ceci, un écran garde les données de sa première visite
+  // (par exemple l'éligibilité au prêt après la validation de la solidarité par le trésorier).
+  const actualiserRef = useRef(actualiser);
+  useEffect(() => {
+    actualiserRef.current = actualiser;
+  });
+  const premierAffichage = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (premierAffichage.current) {
+        premierAffichage.current = false;
+        return;
+      }
+      actualiserRef.current?.forEach((f) => {
+        void f();
+      });
+    }, [])
+  );
 
   const surActualisation = actualiser
     ? async () => {
@@ -83,6 +103,7 @@ export function Ecran({ titre, sousTitre, children, retour = false, actualiser }
           </TouchableOpacity>
         ) : null}
       </View>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
         contentContainerStyle={styles.contenu}
         keyboardShouldPersistTaps="handled"
@@ -94,6 +115,7 @@ export function Ecran({ titre, sousTitre, children, retour = false, actualiser }
       >
         {children}
       </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -344,24 +366,30 @@ export function ChampMontant({
   onChange,
   erreur,
   aide,
+  desactive = false,
 }: {
   label: string;
   valeur: string;
   onChange: (texte: string) => void;
   erreur?: string;
   aide?: string;
+  /** Saisie visible mais fermée (exemple : solidarité déjà entièrement versée). */
+  desactive?: boolean;
 }) {
   return (
-    <Input
-      label={label}
-      value={valeur}
-      onChangeText={(t) => onChange(t.replace(/[^\d\s]/g, ''))}
-      keyboardType="number-pad"
-      placeholder="0"
-      error={erreur}
-      hint={aide}
-      rightIcon={<Text style={styles.devise}>FCFA</Text>}
-    />
+    <View style={desactive ? styles.champDesactive : undefined} accessibilityState={{ disabled: desactive }}>
+      <Input
+        label={label}
+        value={valeur}
+        onChangeText={(t) => onChange(t.replace(/[^\d\s]/g, ''))}
+        keyboardType="number-pad"
+        placeholder={desactive ? 'Rien à verser' : '0'}
+        editable={!desactive}
+        error={erreur}
+        hint={aide}
+        rightIcon={<Text style={styles.devise}>FCFA</Text>}
+      />
+    </View>
   );
 }
 
@@ -434,6 +462,7 @@ const styles = StyleSheet.create({
   vide: { alignItems: 'center', padding: 20, gap: 6 },
   videTexte: { color: COLORS.gray[500], fontSize: 13, textAlign: 'center' },
   devise: { color: COLORS.gray[500], fontWeight: '700', fontSize: 12 },
+  champDesactive: { opacity: 0.45 },
   ligneInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',

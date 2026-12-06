@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { Button, Input } from '@/src/components/ui';
@@ -46,7 +46,7 @@ export default function ActiverCompte() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <>
       <Ecran titre="Activez votre compte" sousTitre={`Bienvenue, ${nomComplet(session.membre)}`}>
         <Encart
           titre="Étape 1 sur 2"
@@ -76,6 +76,6 @@ export default function ActiverCompte() {
           <Button label="Se déconnecter" variant="ghost" onPress={deconnecter} />
         </View>
       </Ecran>
-    </KeyboardAvoidingView>
+    </>
   );
 }

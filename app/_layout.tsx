@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClientProvider } from '@tanstack/react-query';
+import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
@@ -23,6 +24,12 @@ export default function RootLayout() {
   const verrouille = useAuthStore((s) => s.isLocked && s.isAuthenticated);
   const [pret, setPret] = useState(false);
   const [splashTermine, setSplashTermine] = useState(false);
+
+  // Retour au premier plan : les données périmées sont relues (validation faite entre-temps par le bureau).
+  useEffect(() => {
+    const abonnement = AppState.addEventListener('change', (etat) => focusManager.setFocused(etat === 'active'));
+    return () => abonnement.remove();
+  }, []);
 
   useEffect(() => {
     amorcerReveil();

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { Button, Card, Input } from '@/src/components/ui';
 import { Ecran, Encart, LigneInfo, Section } from '@/src/components/kit';
@@ -68,7 +68,7 @@ export default function NouveauMembreEcran() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <>
       <Ecran titre="Nouveau membre" sousTitre="Enregistrement par le secrétaire général" retour>
         <Section titre="Identité">
           <Input label="Nom *" value={form.nom} onChangeText={champ('nom')} error={erreurs.nom} autoCapitalize="words" />
@@ -110,7 +110,7 @@ export default function NouveauMembreEcran() {
         {creation.isError ? <Encart ton="erreur" texte={messageErreur(creation.error)} /> : null}
         <Button label="Enregistrer le membre" onPress={valider} isLoading={creation.isPending} />
       </Ecran>
-    </KeyboardAvoidingView>
+    </>
   );
 }
 

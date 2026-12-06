@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, View, Text, StyleSheet } from 'react-native';
 import { COLORS } from '@/src/constants';
+import { Logo } from '@/src/components/common/Logo';
 
 interface Props {
   onDone: () => void;
@@ -36,10 +37,7 @@ export function AnimatedSplash({ onDone }: Props) {
   return (
     <Animated.View style={[styles.container, { opacity }]}>
       <Animated.View style={[styles.content, { transform: [{ scale }] }]}>
-        {/* Logo M */}
-        <View style={styles.logoBox}>
-          <Text style={styles.logoLetter}>M</Text>
-        </View>
+        <Logo taille={88} variante="blanc" />
 
         {/* Nom */}
         <Text style={styles.appName}>Mutuelle</Text>
@@ -64,22 +62,6 @@ const styles = StyleSheet.create({
   },
   content: { alignItems: 'center', gap: 10 },
 
-  logoBox: {
-    width: 96,
-    height: 96,
-    borderRadius: 28,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  logoLetter: {
-    color: COLORS.white,
-    fontSize: 48,
-    fontWeight: '800',
-  },
 
   appName: {
     fontSize: 30,
