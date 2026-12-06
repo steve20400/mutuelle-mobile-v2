@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/src/components/ui';
@@ -25,8 +25,6 @@ import {
   type Pastille,
 } from '@/src/utils/libelles';
 import { formatCurrency, formatDate } from '@/src/utils/format';
-
-type Icone = React.ComponentProps<typeof Ionicons>['name'];
 
 interface Operation {
   id: string;
@@ -74,17 +72,6 @@ export default function AccueilMembre() {
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .slice(0, 6);
 
-  const raccourcis: { libelle: string; icone: Icone; aller: () => void }[] = [
-    { libelle: 'Épargner', icone: 'add-circle-outline', aller: () => router.push('/(membre)/(onglets)/mes-versements') },
-    { libelle: 'Emprunter', icone: 'cash-outline', aller: () => router.push('/(membre)/(onglets)/mes-emprunts') },
-    { libelle: 'Aide', icone: 'heart-outline', aller: () => router.push('/(membre)/(onglets)/mes-demandes') },
-    {
-      libelle: 'Retrait',
-      icone: 'arrow-down-circle-outline',
-      aller: () => router.push({ pathname: '/(membre)/(onglets)/mes-demandes', params: { vue: 'retrait' } }),
-    },
-  ];
-
   return (
     <Ecran
       titre={fiche ? `Bonjour, ${nomComplet(fiche).split(' ')[0]}` : 'Accueil'}
@@ -98,6 +85,15 @@ export default function AccueilMembre() {
           <Text style={styles.soldeAide}>
             Les intérêts viennent des emprunts des autres membres, partagés selon votre épargne.
           </Text>
+          <TouchableOpacity
+            style={styles.epargner}
+            onPress={() => router.push({ pathname: '/(membre)/(onglets)/mes-versements', params: { vue: 'epargne' } })}
+            accessibilityRole="button"
+            accessibilityLabel="Épargner"
+          >
+            <Ionicons name="add-circle-outline" size={22} color={COLORS.primary} />
+            <Text style={styles.epargnerTexte}>Épargner</Text>
+          </TouchableOpacity>
         </Card>
 
         {exercice.isSuccess && !exercice.data ? (
@@ -159,17 +155,6 @@ export default function AccueilMembre() {
           />
         </Grille>
 
-        <Section titre="Que voulez-vous faire ?">
-          <View style={styles.raccourcis}>
-            {raccourcis.map((r) => (
-              <TouchableOpacity key={r.libelle} style={styles.raccourci} onPress={r.aller} accessibilityRole="button">
-                <Ionicons name={r.icone} size={24} color={COLORS.primary} />
-                <Text style={styles.raccourciTexte}>{r.libelle}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </Section>
-
         <Section titre="Dernières opérations">
           {operations.length === 0 ? (
             <Vide texte="Aucune opération pour le moment." />
@@ -195,16 +180,15 @@ const styles = StyleSheet.create({
   soldeLibelle: { color: '#C7D2E3', fontSize: 13, fontWeight: '600' },
   soldeValeur: { color: COLORS.white, fontSize: 30, fontWeight: '800' },
   soldeAide: { color: '#9FB0C8', fontSize: 12, lineHeight: 17 },
-  raccourcis: { flexDirection: 'row', gap: 10 },
-  raccourci: {
-    flex: 1,
+  epargner: {
+    marginTop: 8,
+    minHeight: 48,
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingVertical: 14,
+    justifyContent: 'center',
+    gap: 8,
     backgroundColor: COLORS.white,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: COLORS.gray[200],
+    borderRadius: 12,
   },
-  raccourciTexte: { fontSize: 12, fontWeight: '700', color: COLORS.gray[700] },
+  epargnerTexte: { color: COLORS.primary, fontSize: 15, fontWeight: '700' },
 });
