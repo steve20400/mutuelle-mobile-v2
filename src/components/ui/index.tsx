@@ -70,6 +70,7 @@ export function Button({
 // Input
 // ─────────────────────────────────────────────────────────────────────────────
 interface InputProps extends TextInputProps {
+  ref?: React.Ref<TextInput>;
   label?: string;
   error?: string;
   hint?: string;
