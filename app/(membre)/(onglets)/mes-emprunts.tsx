@@ -49,6 +49,28 @@ export default function MesEmprunts() {
     eligibilite.data?.montantMaximum ??
       Number(membre.data?.epargne ?? 0) * Number(parametres.data?.facteurEmprunt ?? 0)
   );
+
+  // ── Éligibilité calculée localement ─────────────────────────────────────────
+  // Le serveur vérifie parfois un drapeau booléen (solidaritePayee) qui peut
+  // rester périmé après le dernier paiement. On dérive l'éligibilité depuis les
+  // montants numériques du compte membre, qui sont toujours synchronisés par le
+  // service de paiement (unpaidSolidarityAmount est décrémenté à chaque versement).
+  const detteSolidarite   = Number(membre.data?.detteSolidarite   ?? 1);  // 1 = inconnu → bloquant
+  const detteEmprunt      = Number(membre.data?.dette              ?? 0);
+  const inscriptionPayee  = membre.data?.inscriptionPayee          ?? false;
+
+  const eligibleLocal = inscriptionPayee && detteSolidarite === 0 && detteEmprunt === 0 && plafond > 0;
+
+  const messageIneligibilite: string = !inscriptionPayee
+    ? "Votre inscription n'est pas encore soldée."
+    : detteSolidarite > 0
+    ? `Il vous reste ${formatCurrency(detteSolidarite)} de solidarité à verser.`
+    : detteEmprunt > 0
+    ? "Vous avez déjà un emprunt en cours. Remboursez-le avant d'en demander un autre."
+    : plafond <= 0
+    ? "Votre épargne est insuffisante pour emprunter."
+    : "Conditions d'emprunt non remplies.";
+
   const montant = lireMontant(saisie);
   const interets = Number.isFinite(montant) ? Math.floor(montant * taux) : 0;
   const demandesEnCours = (sorties.data ?? []).filter(
@@ -85,9 +107,11 @@ export default function MesEmprunts() {
       actualiser={[membre.refetch, eligibilite.refetch, parametres.refetch, prets.refetch, sorties.refetch]}
     >
       <Section titre="Nouvelle demande">
-        <EtatRequete requete={eligibilite}>
-          {eligibilite.data && !eligibilite.data.eligible ? (
-            <Encart ton="attention" titre="Emprunt indisponible pour le moment" texte={eligibilite.data.message} />
+        {/* On attend les données du membre (source de vérité) ; eligibilite est
+            maintenant optionnel (sert uniquement à récupérer montantMaximum). */}
+        <EtatRequete requete={membre}>
+          {!eligibleLocal ? (
+            <Encart ton="attention" titre="Emprunt indisponible pour le moment" texte={messageIneligibilite} />
           ) : (
             <>
               <Encart
