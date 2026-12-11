@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { Badge, Card } from '@/src/components/ui';
 import { Ecran, EtatRequete, Grille, Ligne, LigneInfo, Section, Segments, Tuile, Vide } from '@/src/components/kit';
-import { COLORS } from '@/src/constants';
+import { COLORS, LIENS_CONTACT } from '@/src/constants';
 import { useMembre, usePretsDuMembre, useSortiesDuMembre, useVersementsDuMembre } from '@/src/hooks/useDonnees';
 import { formatCurrency, formatDate } from '@/src/utils/format';
 import {
@@ -163,9 +163,9 @@ function international(telephone: string): string {
 function contactsDe(telephone: string, couriel: string) {
   const numero = international(telephone);
   return [
-    { libelle: 'Appeler', icone: 'phone' as const, lien: `tel:+${numero}` },
-    { libelle: 'WhatsApp', icone: 'message-circle' as const, lien: `https://wa.me/${numero}` },
-    { libelle: 'E-mail', icone: 'mail' as const, lien: `mailto:${couriel}` },
+    { libelle: 'Appeler', icone: 'phone' as const, lien: `${LIENS_CONTACT.appel}${numero}` },
+    { libelle: 'WhatsApp', icone: 'message-circle' as const, lien: `${LIENS_CONTACT.whatsapp}${numero}` },
+    { libelle: 'E-mail', icone: 'mail' as const, lien: `${LIENS_CONTACT.courriel}${couriel}` },
   ];
 }
 
