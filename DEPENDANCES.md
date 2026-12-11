@@ -1,4 +1,4 @@
-# Dépendances de l'application mobile — version 2.3.0
+# Dépendances de l'application mobile — version 2.4.0
 
 Versions **exactes installées**, relevées dans `package-lock.json` (verrouillage de npm ;
 943 paquets au total, transitifs compris). `package.json` donne les plages autorisées ;
@@ -12,14 +12,14 @@ dans le dépôt (`node_modules/` est ignoré) : l'installateur les télécharge.
 | Node.js | 20.19 ou plus récent (`.nvmrc` : 20) | exécuter Expo et npm | oui, sauf mode Docker |
 | npm | fourni avec Node.js (10 ou plus récent) | installer les dépendances | oui, sauf mode Docker |
 | Expo Go (téléphone) | compatible SDK 54 | ouvrir l'application en développement | pour tester sur téléphone |
-| Docker | 24 ou plus récent | mode `installer.sh --docker` | non |
+| Docker | 24 ou plus récent | mode `install.sh --docker` | non |
 
 ## 2. Image Docker de développement
 
 | Image | Étiquette | Rôle |
 |---|---|---|
 | `node` | `20.19-slim` | base de l'image du serveur Expo (`Dockerfile`) |
-| `mutuelle-mobile-dev` | `2.3.0` | serveur Expo construit par `docker compose build` |
+| `mutuelle-mobile-dev` | `2.4.0` | serveur Expo construit par `docker compose build` |
 
 ## 3. Bibliothèques de l'application (`dependencies`)
 

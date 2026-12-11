@@ -1,16 +1,18 @@
 export const APP_NAME = 'Mutuelle ENSPY';
 
 /** Délai maximal d'une requête : l'hébergement gratuit met jusqu'à une minute à se réveiller. */
-export const DELAI_REQUETE_MS = 60_000;
+export const REQUEST_TIMEOUT_MS = 60_000;
 
 /** Mot de passe donné par le back-end à tout membre créé par le secrétaire général. */
-export const MOT_DE_PASSE_PROVISOIRE = 'MonMot2Passe!';
+export const TEMPORARY_PASSWORD = 'MonMot2Passe!';
 
 export const SECURE_STORE_KEYS = {
   ACCESS_TOKEN: 'mutuelle_access_token',
   REFRESH_TOKEN: 'mutuelle_refresh_token',
   SESSION: 'mutuelle_session',
   PIN: 'mutuelle_pin',
+  /** Adresse du serveur choisie dans l'écran de connexion (absente : adresses des fichiers .env). */
+  SERVER_URL: 'mutuelle_server_url',
 } as const;
 
 export const PIN_LENGTH = 4;

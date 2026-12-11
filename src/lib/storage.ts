@@ -6,56 +6,56 @@ import * as SecureStore from 'expo-secure-store';
  * Sur téléphone : trousseau sécurisé (expo-secure-store).
  * Sur navigateur (démonstration web) : localStorage, car SecureStore n'y existe pas.
  */
-const surNavigateur = Platform.OS === 'web';
+const inBrowser = Platform.OS === 'web';
 
-interface StockageNavigateur {
-  getItem(cle: string): string | null;
-  setItem(cle: string, valeur: string): void;
-  removeItem(cle: string): void;
+interface BrowserStorage {
+  getItem(itemKey: string): string | null;
+  setItem(itemKey: string, value: string): void;
+  removeItem(itemKey: string): void;
 }
 
-function localStorageDisponible(): StockageNavigateur | null {
+function localStorageAvailable(): BrowserStorage | null {
   try {
-    const stockageWeb = (globalThis as unknown as { localStorage?: StockageNavigateur }).localStorage;
-    return stockageWeb ?? null;
+    const webStorage = (globalThis as unknown as { localStorage?: BrowserStorage }).localStorage;
+    return webStorage ?? null;
   } catch {
     return null;
   }
 }
 
-export const stockage = {
-  async lire(cle: string): Promise<string | null> {
-    if (surNavigateur) {
+export const storage = {
+  async read(itemKey: string): Promise<string | null> {
+    if (inBrowser) {
       try {
-        return localStorageDisponible()?.getItem(cle) ?? null;
+        return localStorageAvailable()?.getItem(itemKey) ?? null;
       } catch {
         return null;
       }
     }
-    return SecureStore.getItemAsync(cle);
+    return SecureStore.getItemAsync(itemKey);
   },
 
-  async ecrire(cle: string, valeur: string): Promise<void> {
-    if (surNavigateur) {
+  async write(itemKey: string, value: string): Promise<void> {
+    if (inBrowser) {
       try {
-        localStorageDisponible()?.setItem(cle, valeur);
+        localStorageAvailable()?.setItem(itemKey, value);
       } catch {
         // stockage refusé (navigation privée) : la session ne survivra pas au rechargement
       }
       return;
     }
-    await SecureStore.setItemAsync(cle, valeur);
+    await SecureStore.setItemAsync(itemKey, value);
   },
 
-  async effacer(cle: string): Promise<void> {
-    if (surNavigateur) {
+  async clear(itemKey: string): Promise<void> {
+    if (inBrowser) {
       try {
-        localStorageDisponible()?.removeItem(cle);
+        localStorageAvailable()?.removeItem(itemKey);
       } catch {
         // rien à faire
       }
       return;
     }
-    await SecureStore.deleteItemAsync(cle);
+    await SecureStore.deleteItemAsync(itemKey);
   },
 };

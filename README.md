@@ -9,9 +9,9 @@ bilans), dont il ne restait aucune route compatible.
 ## Installation en une commande
 
 ```bash
-./scripts/installer.sh            # Linux, macOS (Node.js 20.19 ou plus récent)
-scripts\installer.bat             # Windows (double-clic possible)
-./scripts/installer.sh --docker   # sans Node.js : Expo tourne dans Docker
+./scripts/install.sh              # Linux, macOS (Node.js 20.19 ou plus récent)
+scripts\install.bat               # Windows (double-clic possible)
+./scripts/install.sh --docker     # sans Node.js : Expo tourne dans Docker
 ```
 
 Le script vérifie Node.js, installe les dépendances exactes de `package-lock.json`
@@ -48,19 +48,26 @@ trésorier ; pour une aide ou un retrait, le membre confirme ensuite la récepti
 ```
 app/                      écrans (expo-router)
   (auth)/                 connexion membre/bureau, code PIN
-  (membre)/               activation, inscription, puis onglets du membre
-  (bureau)/               onglets du bureau filtrés par rôle, fiche membre, nouveau membre
-  compte.tsx              compte, commun aux deux connexions
+  (member)/               activation, inscription, puis onglets du membre (tabs/)
+  (board)/                onglets du bureau filtrés par rôle, fiche membre, nouveau membre
+  account.tsx             compte, commun aux deux connexions
 src/navigation/routes.ts  table des écrans : seul endroit où leurs chemins sont écrits
 src/api/routes.ts         routes du serveur appelées par l'application
 src/api/services.ts       une fonction par route du serveur
 src/api/client.ts         client HTTP : choix de l'adresse, jeton, renouvellement, erreurs
 src/config/               réglages lus dans les fichiers .env
-src/hooks/useDonnees.ts   lectures et actions (TanStack Query)
+src/hooks/useData.ts      lectures et actions (TanStack Query)
 src/store/authStore.ts    session : type de compte, membre, poste, verrouillage
 src/components/kit.tsx    briques d'écran (en-tête, tuiles, listes, encarts, segments)
-src/utils/libelles.ts     libellés et couleurs des statuts
+src/utils/labels.ts       libellés et couleurs des statuts
+src/components/common/ServerSetting.tsx   choix de l'adresse du serveur à la connexion
+plugins/                  réglage Android (adresses http:// autorisées pour la démonstration)
 ```
+
+**Langue de développement : l'anglais.** Fonctions, composants, variables, fichiers et dossiers
+de code sont nommés en anglais. Restent en français : les textes affichés, les commentaires, et
+les noms imposés par le serveur (routes, champs JSON comme `couriel` ou `detteSolidarite`,
+valeurs comme `'epargne'` ou `'en_attente'`), que l'application doit reprendre tels quels.
 
 ## Configuration
 
@@ -95,7 +102,7 @@ Liste complète avec les versions exactes installées : [`DEPENDANCES.md`](DEPEN
 
 ## Intégration continue
 
-- `verifier.yml` : à chaque poussée, installation par `scripts/installer.sh`, tests
+- `verify.yml` : à chaque poussée, installation par `scripts/install.sh`, tests
   unitaires, types TypeScript, ESLint, assemblage du bundle Android (avec contrôle de
   l'adresse reprise de `.env.production`), et démarrage d'Expo dans Docker.
 - `build-apk.yml` : APK Android en artefact, sur `main`, les branches `refonte/*`
@@ -120,5 +127,8 @@ fusionnée dans `main` avec `--no-ff`, puis étiquetée.
 - `v2.1.0`, `v2.2.0` : corrections de la phase 1, version Windows.
 - `v2.3.0` : configuration par fichiers `.env`, tables de routes, installateur, environnement
   Docker, dépendances inutilisées retirées.
+- `v2.4.0` : identifiants du code en anglais ; choix de l'adresse du serveur depuis l'écran de
+  connexion (lien « Changer » sous le formulaire), pour relier l'APK à l'ordinateur de
+  démonstration (`http://IP_DU_PC:8080`) sans recompiler.
 
 La branche `phase1/version2` porte la même application aux couleurs de l'ENSPY.
