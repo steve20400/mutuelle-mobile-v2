@@ -18,6 +18,7 @@ import { useAuthStore, useIntitule } from '@/src/store/authStore';
 import { formatCurrency, formatDate } from '@/src/utils/format';
 import { LIBELLE_ROLE, RESUME_ROLE, nomComplet, pretEnRetard } from '@/src/utils/libelles';
 import { messageErreur } from '@/src/api/client';
+import { ROUTES } from '@/src/navigation/routes';
 
 export default function TableauDeBord() {
   const router = useRouter();
@@ -69,7 +70,7 @@ export default function TableauDeBord() {
           ton="attention"
           titre="Aucun exercice ouvert"
           texte="Les versements, aides, retraits et emprunts sont bloqués tant qu'aucun exercice n'est ouvert."
-          action={estSg ? { libelle: 'Ouvrir un exercice', onPress: () => router.push('/(bureau)/(onglets)/gestion') } : undefined}
+          action={estSg ? { libelle: 'Ouvrir un exercice', onPress: () => router.push(ROUTES.bureau.gestion) } : undefined}
         />
       ) : exercice.data ? (
         <Encart ton="succes" texte={`Exercice en cours depuis le ${formatDate(exercice.data.dateOuverture)}.`} />
@@ -85,7 +86,7 @@ export default function TableauDeBord() {
                 icone="document-text-outline"
                 couleur={(sortiesSg.data?.length ?? 0) > 0 ? COLORS.warning : COLORS.primary}
                 chargement={sortiesSg.isLoading}
-                onPress={() => router.push('/(bureau)/(onglets)/sorties')}
+                onPress={() => router.push(ROUTES.bureau.sorties)}
               />
             ) : null}
             {estSg ? (
@@ -95,7 +96,7 @@ export default function TableauDeBord() {
                 icone="alarm-outline"
                 couleur={enRetard > 0 ? COLORS.error : COLORS.primary}
                 chargement={prets.isLoading}
-                onPress={() => router.push('/(bureau)/(onglets)/emprunts')}
+                onPress={() => router.push(ROUTES.bureau.emprunts)}
               />
             ) : null}
             {estTr ? (
@@ -105,7 +106,7 @@ export default function TableauDeBord() {
                 icone="arrow-down-circle-outline"
                 couleur={(versements.data?.length ?? 0) > 0 ? COLORS.warning : COLORS.primary}
                 chargement={versements.isLoading}
-                onPress={() => router.push('/(bureau)/(onglets)/versements')}
+                onPress={() => router.push(ROUTES.bureau.versements)}
               />
             ) : null}
             {estTr ? (
@@ -115,7 +116,7 @@ export default function TableauDeBord() {
                 icone="arrow-up-circle-outline"
                 couleur={(sortiesTr.data?.length ?? 0) > 0 ? COLORS.warning : COLORS.primary}
                 chargement={sortiesTr.isLoading}
-                onPress={() => router.push('/(bureau)/(onglets)/sorties')}
+                onPress={() => router.push(ROUTES.bureau.sorties)}
               />
             ) : null}
             {estTr ? (
@@ -125,7 +126,7 @@ export default function TableauDeBord() {
                 icone="repeat-outline"
                 couleur={(remboursements.data?.length ?? 0) > 0 ? COLORS.warning : COLORS.primary}
                 chargement={remboursements.isLoading}
-                onPress={() => router.push('/(bureau)/(onglets)/emprunts')}
+                onPress={() => router.push(ROUTES.bureau.emprunts)}
               />
             ) : null}
           </Grille>
@@ -172,7 +173,7 @@ export default function TableauDeBord() {
             icone="people-outline"
             aide={membres.isLoading ? undefined : `${enRegle} en règle de cotisations`}
             chargement={membres.isLoading}
-            onPress={() => router.push('/(bureau)/(onglets)/membres')}
+            onPress={() => router.push(ROUTES.bureau.membres)}
           />
           <Tuile
             libelle="Emprunts en cours"
@@ -180,7 +181,7 @@ export default function TableauDeBord() {
             icone="cash-outline"
             aide={prets.isLoading ? undefined : `${formatCurrency(encours)} à rembourser`}
             chargement={prets.isLoading}
-            onPress={() => router.push('/(bureau)/(onglets)/emprunts')}
+            onPress={() => router.push(ROUTES.bureau.emprunts)}
           />
           {!estSg ? (
             <Tuile
@@ -189,7 +190,7 @@ export default function TableauDeBord() {
               icone="alarm-outline"
               couleur={enRetard > 0 ? COLORS.error : COLORS.primary}
               chargement={prets.isLoading}
-              onPress={() => router.push('/(bureau)/(onglets)/emprunts')}
+              onPress={() => router.push(ROUTES.bureau.emprunts)}
             />
           ) : null}
         </Grille>

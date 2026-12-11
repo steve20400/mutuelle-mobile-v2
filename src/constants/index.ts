@@ -1,15 +1,5 @@
 export const APP_NAME = 'Mutuelle ENSPY';
 
-/**
- * Adresse du back-end, lue à la compilation (variable EXPO_PUBLIC_API_URL).
- * Les chemins appelés commencent tous par /api.
- * - Émulateur Android avec un back-end local : http://10.0.2.2:8080
- * - Téléphone sur le même Wi-Fi : http://<IP de la machine>:8080
- */
-export const API_BASE_URL = (
-  process.env.EXPO_PUBLIC_API_URL ?? 'https://mutuelle-back-v2.onrender.com'
-).replace(/\/+$/, '');
-
 /** Délai maximal d'une requête : l'hébergement gratuit met jusqu'à une minute à se réveiller. */
 export const DELAI_REQUETE_MS = 60_000;
 

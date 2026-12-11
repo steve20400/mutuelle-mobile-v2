@@ -10,6 +10,7 @@ import { MOT_DE_PASSE_PROVISOIRE } from '@/src/constants';
 import { useDeconnexion } from '@/src/hooks/useAuth';
 import { destinationApresConnexion, useAuthStore } from '@/src/store/authStore';
 import { nomComplet } from '@/src/utils/libelles';
+import { ROUTES } from '@/src/navigation/routes';
 
 /** Première connexion : le membre remplace le mot de passe provisoire, ce qui active son compte. */
 export default function ActiverCompte() {
@@ -31,7 +32,7 @@ export default function ActiverCompte() {
     },
   });
 
-  if (!session) return <Redirect href="/(auth)/login" />;
+  if (!session) return <Redirect href={ROUTES.auth.connexion} />;
   if (session.membre.compteVerifie) return <Redirect href={destinationApresConnexion(session) as never} />;
 
   const valider = () => {

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: "URL du backend deploye (laisser vide pour utiliser la variable API_URL du depot)"
+        description: "Adresse(s) du serveur, separees par des virgules (vide : celles de .env.production)"
         required: false
         type: string
   push:
@@ -21,11 +21,6 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-
-    env:
-      # Expo remplace les variables EXPO_PUBLIC_* dans le bundle au moment du build,
-      # et non a l'execution. Elle doit donc etre presente des la compilation.
-      EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.API_URL || 'https://mutuelle-back-v2.onrender.com' }}
 
     steps:
       - name: Recuperer le code
@@ -58,13 +53,15 @@ jobs:
       - name: Installer les dependances
         run: npm ci
 
-      - name: Afficher la cible du backend
+      # Expo recopie les variables EXPO_PUBLIC_* dans l'application a la compilation
+      - name: Adresse du serveur
+        shell: bash
         run: |
-          if [ -z "$EXPO_PUBLIC_API_URL" ]; then
-            echo "::warning::EXPO_PUBLIC_API_URL est vide, l'application utilisera l'URL de repli definie dans src/constants/index.ts"
-          else
-            echo "Backend cible : $EXPO_PUBLIC_API_URL"
-          fi
+          # Valeur du depot : fichier .env.production (aucune adresse ecrite dans le workflow)
+          grep -E '^EXPO_PUBLIC_' .env.production >> "$GITHUB_ENV"
+          surcharge="${{ inputs.api_url || vars.API_URL }}"
+          if [ -n "$surcharge" ]; then echo "EXPO_PUBLIC_API_URLS=$surcharge" >> "$GITHUB_ENV"; fi
+          echo "Serveur cible : ${surcharge:-$(grep -E '^EXPO_PUBLIC_API_URLS=' .env.production | cut -d= -f2-)}"
 
       - name: Generer le projet Android
         run: npx expo prebuild --platform android --no-install

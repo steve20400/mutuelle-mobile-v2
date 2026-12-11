@@ -9,6 +9,7 @@ import { useAction, useMembreConnecte, useVersementsDuMembre } from '@/src/hooks
 import { useAuthStore } from '@/src/store/authStore';
 import { confirmer } from '@/src/utils/confirmer';
 import { formatCurrency, formatDateTime } from '@/src/utils/format';
+import { ROUTES } from '@/src/navigation/routes';
 
 /**
  * Étape 2 : le droit d'inscription. Le membre remet la somme au trésorier, la déclare ici,
@@ -29,10 +30,10 @@ export default function PayerInscription() {
   const inscriptionPayee = !!fiche?.inscriptionPayee;
 
   useEffect(() => {
-    if (inscriptionPayee) router.replace('/(membre)/(onglets)/accueil');
+    if (inscriptionPayee) router.replace(ROUTES.membre.accueil);
   }, [inscriptionPayee, router]);
 
-  if (!session || !fiche) return <Redirect href="/(auth)/login" />;
+  if (!session || !fiche) return <Redirect href={ROUTES.auth.connexion} />;
 
   const montant = Number(fiche.detteInscription ?? 0);
   const enAttente = (versements.data ?? []).find(

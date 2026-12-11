@@ -4,6 +4,7 @@ import { api } from '@/src/api/services';
 import { reveillerServeur } from '@/src/api/client';
 import { clearPIN } from '@/src/hooks/usePIN';
 import { useAuthStore, type TypeCompte } from '@/src/store/authStore';
+import { ROUTES } from '@/src/navigation/routes';
 
 interface Identifiants {
   type: TypeCompte;
@@ -31,7 +32,7 @@ export function useConnexion() {
     },
     onSuccess: () => {
       client.clear();
-      router.replace('/(auth)/pin');
+      router.replace(ROUTES.auth.pin);
     },
   });
 }
@@ -43,7 +44,7 @@ export function useDeconnexion() {
   return async () => {
     await logout();
     client.clear();
-    router.replace('/(auth)/login');
+    router.replace(ROUTES.auth.connexion);
   };
 }
 

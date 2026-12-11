@@ -10,6 +10,7 @@ import { COLORS, MOT_DE_PASSE_PROVISOIRE } from '@/src/constants';
 import { useAction } from '@/src/hooks/useDonnees';
 import { useIntitule } from '@/src/store/authStore';
 import { nomComplet } from '@/src/utils/libelles';
+import { ROUTES, ficheMembre } from '@/src/navigation/routes';
 
 const VIDE: NouveauMembre = { nom: '', prenom: '', couriel: '', telephone: '', inscriptionPayee: false };
 const TELEPHONE = /^(?:\+?237)?[26]\d{8}$/;
@@ -23,7 +24,7 @@ export default function NouveauMembreEcran() {
   const [cree, setCree] = useState<Membre | null>(null);
   const creation = useAction((nouveau: NouveauMembre) => api.membres.creer(nouveau), undefined, { erreurLocale: true });
 
-  if (intitule !== 'SECRETAIRE_GENERAL') return <Redirect href="/(bureau)/(onglets)/membres" />;
+  if (intitule !== 'SECRETAIRE_GENERAL') return <Redirect href={ROUTES.bureau.membres} />;
 
   const champ = (cle: keyof NouveauMembre) => (valeur: string) => setForm((f) => ({ ...f, [cle]: valeur }));
 
@@ -61,7 +62,7 @@ export default function NouveauMembreEcran() {
           <LigneInfo libelle="Mot de passe provisoire" valeur={MOT_DE_PASSE_PROVISOIRE} />
           <LigneInfo libelle="Inscription" valeur={cree.inscriptionPayee ? 'Déjà payée' : 'À payer à la première connexion'} />
         </Card>
-        <Button label="Voir sa fiche" onPress={() => router.replace({ pathname: '/(bureau)/fiche/[id]', params: { id: cree.id } })} />
+        <Button label="Voir sa fiche" onPress={() => router.replace(ficheMembre(cree.id))} />
         <Button label="Enregistrer un autre membre" variant="secondary" onPress={() => setCree(null)} />
       </Ecran>
     );

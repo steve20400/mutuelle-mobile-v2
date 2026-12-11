@@ -1,4 +1,6 @@
-import { API_BASE_URL, DELAI_REQUETE_MS, SECURE_STORE_KEYS } from '@/src/constants';
+import { DELAI_REQUETE_MS, SECURE_STORE_KEYS } from '@/src/constants';
+import { ADRESSES_SERVEUR } from '@/src/config/environnement';
+import { ROUTES_API } from './routes';
 import { stockage } from '@/src/lib/storage';
 import { useNetworkStore } from '@/src/store/networkStore';
 
@@ -63,7 +65,7 @@ async function renouvelerJeton(): Promise<string | null> {
     const jetonRenouvellement = await stockage.lire(SECURE_STORE_KEYS.REFRESH_TOKEN);
     if (!jetonRenouvellement) return null;
     try {
-      const reponse = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+      const reponse = await fetch(`${adresseActive}${ROUTES_API.auth}/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken: jetonRenouvellement }),
@@ -87,6 +89,34 @@ async function renouvelerJeton(): Promise<string | null> {
   return renouvellementEnCours;
 }
 
+// ─── Adresse du serveur ──────────────────────────────────────────────────────
+// La liste vient de EXPO_PUBLIC_API_URLS (fichiers .env). En production elle ne contient que
+// le serveur en ligne ; en développement, plusieurs ports possibles du back-end local.
+let adresseActive = ADRESSES_SERVEUR[0];
+
+/** Adresse du serveur utilisée en ce moment (affichée dans l'écran Compte). */
+export const adresseServeur = (): string => adresseActive;
+
+/** Interroge chaque adresse de la liste, dans l'ordre, et retient la première qui répond. */
+async function sonderAdresses(delaiMs: number): Promise<boolean> {
+  for (const adresse of ADRESSES_SERVEUR) {
+    const controleur = new AbortController();
+    const minuterie = setTimeout(() => controleur.abort(), delaiMs);
+    try {
+      const reponse = await fetch(`${adresse}${ROUTES_API.sante}`, { signal: controleur.signal });
+      if (reponse.ok) {
+        adresseActive = adresse;
+        return true;
+      }
+    } catch {
+      // adresse injoignable (serveur endormi, port fermé) : on passe à la suivante
+    } finally {
+      clearTimeout(minuterie);
+    }
+  }
+  return false;
+}
+
 // ─── Réveil du serveur ───────────────────────────────────────────────────────
 // L'hébergement gratuit endort le serveur après 15 minutes sans requête ; son
 // redémarrage dépasse parfois deux minutes. Avant une connexion, on attend qu'il
@@ -96,16 +126,8 @@ const DUREE_MAX_REVEIL_MS = 180_000;
 export async function reveillerServeur(): Promise<void> {
   const debut = Date.now();
   while (Date.now() - debut < DUREE_MAX_REVEIL_MS) {
-    const controleur = new AbortController();
-    const minuterie = setTimeout(() => controleur.abort(), 25_000);
-    try {
-      const reponse = await fetch(`${API_BASE_URL}/api/hello`, { signal: controleur.signal });
-      if (reponse.ok) return;
-    } catch {
-      // serveur encore endormi ou réseau coupé : on réessaie
-    } finally {
-      clearTimeout(minuterie);
-    }
+    if (await sonderAdresses(25_000)) return;
+    // serveur encore endormi ou réseau coupé : on réessaie
     await new Promise((resoudre) => setTimeout(resoudre, 4_000));
   }
   throw new ApiError(
@@ -117,7 +139,7 @@ export async function reveillerServeur(): Promise<void> {
 
 /** Réveil discret dès l'ouverture de l'application, pendant que l'utilisateur saisit son code. */
 export function amorcerReveil(): void {
-  fetch(`${API_BASE_URL}/api/hello`).catch(() => undefined);
+  sonderAdresses(DELAI_REQUETE_MS).catch(() => undefined);
 }
 
 // ─── Messages par défaut ─────────────────────────────────────────────────────
@@ -160,7 +182,7 @@ export async function requete<T>(chemin: string, options: OptionsRequete = {}): 
 
   let reponse: Response;
   try {
-    reponse = await fetch(`${API_BASE_URL}${chemin}`, {
+    reponse = await fetch(`${adresseActive}${chemin}`, {
       method: methode,
       headers: entetes,
       body: corps !== undefined ? JSON.stringify(corps) : undefined,

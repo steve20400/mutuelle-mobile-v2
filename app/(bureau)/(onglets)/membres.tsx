@@ -8,6 +8,7 @@ import { useMembres } from '@/src/hooks/useDonnees';
 import { useIntitule } from '@/src/store/authStore';
 import type { Membre } from '@/src/api/types';
 import { nomComplet, situationMembre } from '@/src/utils/libelles';
+import { ROUTES, ficheMembre } from '@/src/navigation/routes';
 
 type Filtre = 'tous' | 'regle' | 'dus';
 
@@ -39,7 +40,7 @@ export default function Membres() {
         <Button
           label="Enregistrer un nouveau membre"
           leftIcon={<Ionicons name="person-add-outline" size={18} color={COLORS.white} />}
-          onPress={() => router.push('/(bureau)/nouveau-membre')}
+          onPress={() => router.push(ROUTES.bureau.nouveauMembre)}
         />
       ) : null}
 
@@ -70,7 +71,7 @@ export default function Membres() {
                 titre={nomComplet(m)}
                 sousTitre={`${m.telephone} · ${m.couriel}`}
                 pastille={situationMembre(m)}
-                onPress={() => router.push({ pathname: '/(bureau)/fiche/[id]', params: { id: m.id } })}
+                onPress={() => router.push(ficheMembre(m.id))}
               />
             ))
           )}

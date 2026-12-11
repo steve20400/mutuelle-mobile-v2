@@ -2,6 +2,7 @@ import React from 'react';
 import { Redirect, Tabs } from 'expo-router';
 import { BarreOnglets, type NomIconeOnglet } from '@/src/components/common/BarreOnglets';
 import { useAuthStore } from '@/src/store/authStore';
+import { ROUTES } from '@/src/navigation/routes';
 
 const ONGLETS: { name: string; title: string; icone: NomIconeOnglet }[] = [
   { name: 'accueil', title: 'Accueil', icone: 'home' },
@@ -14,8 +15,8 @@ export default function OngletsMembre() {
   const membre = useAuthStore((s) => s.session?.membre);
 
   // Tant que le compte n'est pas activé et l'inscription réglée, le membre reste dans le parcours d'accueil.
-  if (membre && !membre.compteVerifie) return <Redirect href="/(membre)/activer" />;
-  if (membre && !membre.inscriptionPayee) return <Redirect href="/(membre)/inscription" />;
+  if (membre && !membre.compteVerifie) return <Redirect href={ROUTES.membre.activation} />;
+  if (membre && !membre.inscriptionPayee) return <Redirect href={ROUTES.membre.inscription} />;
 
   return (
     <Tabs
