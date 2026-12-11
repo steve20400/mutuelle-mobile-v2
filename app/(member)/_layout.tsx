@@ -4,17 +4,17 @@ import { useAuthStore } from '@/src/store/authStore';
 import { ROUTES } from '@/src/navigation/routes';
 
 /** Espace réservé aux connexions « membre ». */
-export default function EspaceMembreLayout() {
+export default function MemberLayout() {
   const session = useAuthStore((s) => s.session);
 
-  if (!session) return <Redirect href={ROUTES.auth.connexion} />;
-  if (session.type !== 'membre') return <Redirect href={ROUTES.bureau.tableauDeBord} />;
+  if (!session) return <Redirect href={ROUTES.auth.signIn} />;
+  if (session.type !== 'member') return <Redirect href={ROUTES.board.dashboard} />;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(onglets)" />
-      <Stack.Screen name="activer" />
-      <Stack.Screen name="inscription" />
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="activate" />
+      <Stack.Screen name="registration" />
     </Stack>
   );
 }

@@ -8,7 +8,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test src/utils/solidarite.test.mjs",
+    "test": "node --test src/utils/solidarity.test.mjs",
     "typecheck": "tsc --noEmit",
     "installer": "bash scripts/installer.sh"
   },

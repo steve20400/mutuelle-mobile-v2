@@ -9,25 +9,25 @@ const API = '/api';
 
 export const ROUTES_API = {
   // 1. Santé : sonde utilisée pour réveiller le serveur et choisir l'adresse active
-  sante: `${API}/hello`,
+  health: `${API}/hello`,
 
   // 2. Authentification
   auth: `${API}/auth`,
 
   // 3. Membres
-  membres: `${API}/membres`,
+  members: `${API}/membres`,
 
   // 4. Entrées d'argent
-  versements: `${API}/versements`,
+  payments: `${API}/versements`,
 
   // 5. Sorties d'argent
-  sorties: `${API}/sorties`,
-  prets: `${API}/prets`,
-  remboursements: `${API}/remboursements`,
+  disbursements: `${API}/sorties`,
+  loans: `${API}/prets`,
+  repayments: `${API}/remboursements`,
 
   // 6. Administration
-  exercices: `${API}/exercices`,
-  parametres: `${API}/parametres`,
-  aidesParametres: `${API}/aides-parametres`,
-  postes: `${API}/postes`,
+  fiscalYears: `${API}/exercices`,
+  settings: `${API}/parametres`,
+  aidSettings: `${API}/aides-parametres`,
+  positions: `${API}/postes`,
 } as const;

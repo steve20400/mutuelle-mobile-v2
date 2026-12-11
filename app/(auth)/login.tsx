@@ -10,93 +10,93 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Input } from '@/src/components/ui';
-import { Encart, Segments } from '@/src/components/kit';
+import { Callout, Segments } from '@/src/components/kit';
 import { Logo } from '@/src/components/common/Logo';
 import { COLORS } from '@/src/constants';
-import { useConnexion } from '@/src/hooks/useAuth';
-import { messageErreur } from '@/src/api/client';
-import type { TypeCompte } from '@/src/store/authStore';
+import { useSignIn } from '@/src/hooks/useAuth';
+import { describeError } from '@/src/api/client';
+import type { AccountType } from '@/src/store/authStore';
 
-const TEXTES: Record<TypeCompte, { champ: string; exemple: string; aide: string }> = {
-  membre: {
-    champ: 'Adresse courriel',
-    exemple: 'prenom.nom@exemple.com',
-    aide: 'Première connexion : utilisez le mot de passe provisoire remis par le secrétaire général.',
+const TEXTS: Record<AccountType, { field: string; example: string; hint: string }> = {
+  member: {
+    field: 'Adresse courriel',
+    example: 'prenom.nom@exemple.com',
+    hint: 'Première connexion : utilisez le mot de passe provisoire remis par le secrétaire général.',
   },
-  bureau: {
-    champ: 'Identifiant du poste',
-    exemple: 'tresorier@mutuelle.cm',
-    aide: 'Réservé au secrétaire général, au trésorier, au président et au commissaire aux comptes.',
+  board: {
+    field: 'Identifiant du poste',
+    example: 'tresorier@mutuelle.cm',
+    hint: 'Réservé au secrétaire général, au trésorier, au président et au commissaire aux comptes.',
   },
 };
 
 export default function LoginScreen() {
-  const connexion = useConnexion();
-  const [type, setType] = useState<TypeCompte>('membre');
+  const signIn = useSignIn();
+  const [type, setType] = useState<AccountType>('member');
   const [login, setLogin] = useState('');
-  const [motDePasse, setMotDePasse] = useState('');
-  const [voir, setVoir] = useState(false);
-  const [erreurs, setErreurs] = useState<{ login?: string; motDePasse?: string }>({});
-  const [lent, setLent] = useState(false);
-  const [clavierOuvert, setClavierOuvert] = useState(false);
+  const [passwordInput, setPasswordInput] = useState('');
+  const [reveal, setReveal] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ login?: string; password?: string }>({});
+  const [slow, setSlow] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   // Clavier ouvert : l'en-tête se réduit pour que les champs restent visibles au-dessus du clavier.
   useEffect(() => {
-    const ouvert = Keyboard.addListener('keyboardDidShow', () => setClavierOuvert(true));
-    const ferme = Keyboard.addListener('keyboardDidHide', () => setClavierOuvert(false));
+    const isOpen = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const closed = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
     return () => {
-      ouvert.remove();
-      ferme.remove();
+      isOpen.remove();
+      closed.remove();
     };
   }, []);
 
   // Au-delà de 6 secondes, on explique que le serveur gratuit se réveille.
   useEffect(() => {
-    if (!connexion.isPending) {
-      setLent(false);
+    if (!signIn.isPending) {
+      setSlow(false);
       return;
     }
-    const minuterie = setTimeout(() => setLent(true), 6000);
-    return () => clearTimeout(minuterie);
-  }, [connexion.isPending]);
+    const timer = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(timer);
+  }, [signIn.isPending]);
 
-  const textes = TEXTES[type];
+  const texts = TEXTS[type];
 
-  const valider = () => {
-    const nouvelles: typeof erreurs = {};
-    if (!login.trim()) nouvelles.login = `Saisissez votre ${textes.champ.toLowerCase()}.`;
-    else if (type === 'membre' && !/^\S+@\S+\.\S+$/.test(login.trim())) {
-      nouvelles.login = 'Adresse courriel invalide (exemple : prenom.nom@exemple.com).';
+  const submitForm = () => {
+    const nextErrors: typeof fieldErrors = {};
+    if (!login.trim()) nextErrors.login = `Saisissez votre ${texts.field.toLowerCase()}.`;
+    else if (type === 'member' && !/^\S+@\S+\.\S+$/.test(login.trim())) {
+      nextErrors.login = 'Adresse courriel invalide (exemple : prenom.nom@exemple.com).';
     }
-    if (!motDePasse) nouvelles.motDePasse = 'Saisissez votre mot de passe.';
-    setErreurs(nouvelles);
-    if (Object.keys(nouvelles).length === 0) {
-      connexion.mutate({ type, login, motDePasse });
+    if (!passwordInput) nextErrors.password = 'Saisissez votre mot de passe.';
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length === 0) {
+      signIn.mutate({ type, login, password: passwordInput });
     }
   };
 
-  const changerType = (nouveau: TypeCompte) => {
-    setType(nouveau);
-    setErreurs({});
-    connexion.reset();
+  const changeType = (newValue: AccountType) => {
+    setType(newValue);
+    setFieldErrors({});
+    signIn.reset();
   };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: COLORS.white }} behavior="padding">
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.marque}>
-          <Logo taille={40} />
+        <View style={styles.brand}>
+          <Logo size={40} />
           <View>
-            <Text style={styles.marqueNom}>Mutuelle</Text>
-            <Text style={styles.marqueEcole}>ENSPY</Text>
+            <Text style={styles.brandName}>Mutuelle</Text>
+            <Text style={styles.brandSchool}>ENSPY</Text>
           </View>
         </View>
 
-        {clavierOuvert ? null : (
-          <View style={styles.accroche}>
-            <Text style={styles.titre}>Bon retour{'\n'}parmi nous.</Text>
-            <Text style={styles.sousTitre}>
-              {type === 'membre'
+        {keyboardOpen ? null : (
+          <View style={styles.tagline}>
+            <Text style={styles.title}>Bon retour{'\n'}parmi nous.</Text>
+            <Text style={styles.subtitle}>
+              {type === 'member'
                 ? 'Épargnez, empruntez et suivez vos demandes, où que vous soyez.'
                 : 'Validez les opérations et suivez la santé des caisses.'}
             </Text>
@@ -104,65 +104,65 @@ export default function LoginScreen() {
         )}
 
         <View style={styles.form}>
-          <Segments<TypeCompte>
+          <Segments<AccountType>
             options={[
-              { cle: 'membre', libelle: 'Membre' },
-              { cle: 'bureau', libelle: 'Bureau' },
+              { itemKey: 'member', label: 'Membre' },
+              { itemKey: 'board', label: 'Bureau' },
             ]}
-            valeur={type}
-            onChange={changerType}
+            value={type}
+            onChange={changeType}
           />
 
           <Input
-            label={textes.champ}
-            placeholder={textes.exemple}
+            label={texts.field}
+            placeholder={texts.example}
             keyboardType="email-address"
-            autoComplete={type === 'membre' ? 'email' : 'username'}
+            autoComplete={type === 'member' ? 'email' : 'username'}
             autoCorrect={false}
             value={login}
             onChangeText={setLogin}
-            error={erreurs.login}
+            error={fieldErrors.login}
             returnKeyType="next"
           />
 
           <Input
             label="Mot de passe"
             placeholder="Votre mot de passe"
-            secureTextEntry={!voir}
+            secureTextEntry={!reveal}
             autoComplete="password"
-            value={motDePasse}
-            onChangeText={setMotDePasse}
-            error={erreurs.motDePasse}
+            value={passwordInput}
+            onChangeText={setPasswordInput}
+            error={fieldErrors.password}
             returnKeyType="go"
-            onSubmitEditing={valider}
+            onSubmitEditing={submitForm}
             rightIcon={
               <TouchableOpacity
-                onPress={() => setVoir((v) => !v)}
+                onPress={() => setReveal((v) => !v)}
                 accessibilityRole="button"
-                accessibilityLabel={voir ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                accessibilityLabel={reveal ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
               >
-                <Ionicons name={voir ? 'eye-off-outline' : 'eye-outline'} size={21} color={COLORS.gray[600]} />
+                <Ionicons name={reveal ? 'eye-off-outline' : 'eye-outline'} size={21} color={COLORS.gray[600]} />
               </TouchableOpacity>
             }
           />
 
-          <View style={styles.aideLigne}>
+          <View style={styles.hintRow}>
             <Ionicons name="information-circle-outline" size={18} color={COLORS.primary} />
-            <Text style={styles.aide}>{textes.aide}</Text>
+            <Text style={styles.hint}>{texts.hint}</Text>
           </View>
 
-          {connexion.isError ? <Encart ton="erreur" texte={messageErreur(connexion.error)} /> : null}
-          {lent ? (
-            <Encart
-              ton="attention"
-              titre="Le serveur se réveille"
-              texte="Il s'endort après 15 minutes sans visite (hébergement gratuit). Le réveil peut prendre jusqu'à 2 minutes : gardez l'application ouverte, la connexion se fera toute seule."
+          {signIn.isError ? <Callout tone="error" text={describeError(signIn.error)} /> : null}
+          {slow ? (
+            <Callout
+              tone="warning"
+              title="Le serveur se réveille"
+              text="Il s'endort après 15 minutes sans visite (hébergement gratuit). Le réveil peut prendre jusqu'à 2 minutes : gardez l'application ouverte, la connexion se fera toute seule."
             />
           ) : null}
         </View>
 
         <View style={{ flex: 1 }} />
-        <Button label="Se connecter" onPress={valider} isLoading={connexion.isPending} />
+        <Button label="Se connecter" onPress={submitForm} isLoading={signIn.isPending} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -180,13 +180,13 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     alignSelf: 'center',
   },
-  marque: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  marqueNom: { fontSize: 19, fontWeight: '800', color: COLORS.ink, letterSpacing: -0.5, lineHeight: 21 },
-  marqueEcole: { fontSize: 10, fontWeight: '700', color: COLORS.primary, letterSpacing: 3 },
-  accroche: { gap: 8, marginTop: 12 },
-  titre: { fontSize: 34, fontWeight: '800', color: COLORS.ink, letterSpacing: -1, lineHeight: 38 },
-  sousTitre: { fontSize: 16, color: COLORS.gray[600], lineHeight: 23 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandName: { fontSize: 19, fontWeight: '800', color: COLORS.ink, letterSpacing: -0.5, lineHeight: 21 },
+  brandSchool: { fontSize: 10, fontWeight: '700', color: COLORS.primary, letterSpacing: 3 },
+  tagline: { gap: 8, marginTop: 12 },
+  title: { fontSize: 34, fontWeight: '800', color: COLORS.ink, letterSpacing: -1, lineHeight: 38 },
+  subtitle: { fontSize: 16, color: COLORS.gray[600], lineHeight: 23 },
   form: { gap: 16 },
-  aideLigne: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingHorizontal: 2 },
-  aide: { flex: 1, fontSize: 13, color: COLORS.gray[600], lineHeight: 19 },
+  hintRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingHorizontal: 2 },
+  hint: { flex: 1, fontSize: 13, color: COLORS.gray[600], lineHeight: 19 },
 });

@@ -13,105 +13,105 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, Button, Card, Input } from '@/src/components/ui';
-import { SkeletonGroupe, SkeletonLine } from '@/src/components/common/Loader';
+import { SkeletonGroup, SkeletonLine } from '@/src/components/common/Loader';
 import { COLORS } from '@/src/constants';
 import { useAuthStore } from '@/src/store/authStore';
-import { initiales, type Pastille } from '@/src/utils/libelles';
+import { initiales, type Chip } from '@/src/utils/labels';
 import { formatCurrency } from '@/src/utils/format';
-import { messageErreur } from '@/src/api/client';
+import { describeError } from '@/src/api/client';
 import { ROUTES } from '@/src/navigation/routes';
 
-type Icone = React.ComponentProps<typeof Ionicons>['name'];
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 // ─── Écran ───────────────────────────────────────────────────────────────────
-interface EcranProps {
-  titre: string;
-  sousTitre?: string;
+interface PageProps {
+  title: string;
+  subtitle?: string;
   children: React.ReactNode;
   /** Flèche de retour au lieu de l'avatar (écrans de détail). */
-  retour?: boolean;
+  goBack?: boolean;
   /** Tirer vers le bas pour actualiser : fonctions de relecture des données affichées. */
-  actualiser?: (() => Promise<unknown>)[];
+  refresh?: (() => Promise<unknown>)[];
 }
 
-export function Ecran({ titre, sousTitre, children, retour = false, actualiser }: EcranProps) {
+export function Page({ title, subtitle, children, goBack = false, refresh }: PageProps) {
   const { top } = useSafeAreaInsets();
   const router = useRouter();
-  const membre = useAuthStore((s) => s.session?.membre);
-  const [enCours, setEnCours] = useState(false);
+  const member = useAuthStore((s) => s.session?.member);
+  const [inProgress, setInProgress] = useState(false);
 
   // Les onglets restent montés : sans ceci, un écran garde les données de sa première visite
   // (par exemple l'éligibilité au prêt après la validation de la solidarité par le trésorier).
-  const actualiserRef = useRef(actualiser);
+  const refreshRef = useRef(refresh);
   useEffect(() => {
-    actualiserRef.current = actualiser;
+    refreshRef.current = refresh;
   });
-  const premierAffichage = useRef(true);
+  const firstRender = useRef(true);
   useFocusEffect(
     useCallback(() => {
-      if (premierAffichage.current) {
-        premierAffichage.current = false;
+      if (firstRender.current) {
+        firstRender.current = false;
         return;
       }
-      actualiserRef.current?.forEach((f) => {
+      refreshRef.current?.forEach((f) => {
         void f();
       });
     }, [])
   );
 
-  const surActualisation = actualiser
+  const onRefresh = refresh
     ? async () => {
-        setEnCours(true);
+        setInProgress(true);
         try {
-          await Promise.all(actualiser.map((f) => f()));
+          await Promise.all(refresh.map((f) => f()));
         } finally {
-          setEnCours(false);
+          setInProgress(false);
         }
       }
     : undefined;
 
   return (
-    <View style={styles.ecran}>
-      <View style={[styles.entete, { paddingTop: top + 14 }]}>
-        {retour ? (
+    <View style={styles.page}>
+      <View style={[styles.pageHeader, { paddingTop: top + 14 }]}>
+        {goBack ? (
           <TouchableOpacity
-            onPress={() => (router.canGoBack() ? router.back() : router.replace(ROUTES.racine))}
-            style={styles.boutonEntete}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace(ROUTES.root))}
+            style={styles.headerButton}
             accessibilityRole="button"
             accessibilityLabel="Retour"
           >
             <Ionicons name="chevron-back" size={24} color={COLORS.primary} />
-            <Text style={styles.retourTexte}>Retour</Text>
+            <Text style={styles.backText}>Retour</Text>
           </TouchableOpacity>
         ) : null}
         <View style={{ flex: 1 }}>
-          <Text style={styles.titre} numberOfLines={1}>
-            {titre}
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
           </Text>
-          {sousTitre ? (
-            <Text style={styles.sousTitre} numberOfLines={2}>
-              {sousTitre}
+          {subtitle ? (
+            <Text style={styles.subtitle} numberOfLines={2}>
+              {subtitle}
             </Text>
           ) : null}
         </View>
-        {!retour && membre ? (
+        {!goBack && member ? (
           <TouchableOpacity
-            onPress={() => router.push(ROUTES.compte)}
+            onPress={() => router.push(ROUTES.account)}
             style={styles.avatar}
             accessibilityRole="button"
             accessibilityLabel="Mon compte"
           >
-            <Text style={styles.avatarTexte}>{initiales(membre)}</Text>
+            <Text style={styles.avatarText}>{initiales(member)}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
-        contentContainerStyle={styles.contenu}
+        contentContainerStyle={styles.contentArea}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          surActualisation ? (
-            <RefreshControl refreshing={enCours} onRefresh={surActualisation} tintColor={COLORS.primary} />
+          onRefresh ? (
+            <RefreshControl refreshing={inProgress} onRefresh={onRefresh} tintColor={COLORS.primary} />
           ) : undefined
         }
       >
@@ -124,19 +124,19 @@ export function Ecran({ titre, sousTitre, children, retour = false, actualiser }
 
 // ─── Section ─────────────────────────────────────────────────────────────────
 export function Section({
-  titre,
+  title,
   children,
-  droite,
+  trailing,
 }: {
-  titre: string;
+  title: string;
   children: React.ReactNode;
-  droite?: React.ReactNode;
+  trailing?: React.ReactNode;
 }) {
   return (
     <View style={styles.section}>
-      <View style={styles.sectionEntete}>
-        <Text style={styles.sectionTitre}>{titre}</Text>
-        {droite}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        {trailing}
       </View>
       {children}
     </View>
@@ -144,78 +144,78 @@ export function Section({
 }
 
 // ─── Tuiles de chiffres ──────────────────────────────────────────────────────
-export function Tuile({
-  libelle,
-  valeur,
-  icone,
-  couleur = COLORS.primary,
-  aide,
-  chargement = false,
+export function Tile({
+  label,
+  value,
+  glyph,
+  color: tint = COLORS.primary,
+  hint: aid,
+  loading = false,
   onPress,
 }: {
-  libelle: string;
-  valeur: string;
-  icone?: Icone;
-  couleur?: string;
-  aide?: string;
-  chargement?: boolean;
+  label: string;
+  value: string;
+  glyph?: IconName;
+  color?: string;
+  hint?: string;
+  loading?: boolean;
   onPress?: () => void;
 }) {
   return (
-    <Card style={styles.tuile} onPress={onPress}>
-      <View style={styles.tuileHaut}>
-        {icone ? <Ionicons name={icone} size={18} color={couleur} /> : null}
-        <Text style={styles.tuileLibelle} numberOfLines={2}>
-          {libelle}
+    <Card style={styles.tile} onPress={onPress}>
+      <View style={styles.tileTop}>
+        {glyph ? <Ionicons name={glyph} size={18} color={tint} /> : null}
+        <Text style={styles.tileLabel} numberOfLines={2}>
+          {label}
         </Text>
       </View>
-      {chargement ? (
+      {loading ? (
         <SkeletonLine width="75%" height={22} />
       ) : (
-        <Text style={[styles.tuileValeur, { color: couleur }]} numberOfLines={1} adjustsFontSizeToFit>
-          {valeur}
+        <Text style={[styles.tileValue, { color: tint }]} numberOfLines={1} adjustsFontSizeToFit>
+          {value}
         </Text>
       )}
-      {aide ? <Text style={styles.tuileAide}>{aide}</Text> : null}
+      {aid ? <Text style={styles.tileHint}>{aid}</Text> : null}
     </Card>
   );
 }
 
-export function Grille({ children }: { children: React.ReactNode }) {
-  return <View style={styles.grille}>{children}</View>;
+export function Grid({ children }: { children: React.ReactNode }) {
+  return <View style={styles.grid}>{children}</View>;
 }
 
 // ─── Ligne de liste ──────────────────────────────────────────────────────────
-export function Ligne({
-  titre,
-  sousTitre,
-  montant,
-  pastille,
+export function Row({
+  title,
+  subtitle,
+  montant: amount,
+  chip,
   onPress,
   children,
 }: {
-  titre: string;
-  sousTitre?: string;
+  title: string;
+  subtitle?: string;
   montant?: number;
-  pastille?: Pastille;
+  chip?: Chip;
   onPress?: () => void;
   children?: React.ReactNode;
 }) {
   return (
-    <Card style={styles.ligne} onPress={onPress}>
-      <View style={styles.ligneHaut}>
+    <Card style={styles.row} onPress={onPress}>
+      <View style={styles.rowTop}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.ligneTitre} numberOfLines={2}>
-            {titre}
+          <Text style={styles.rowTitle} numberOfLines={2}>
+            {title}
           </Text>
-          {sousTitre ? <Text style={styles.ligneSousTitre}>{sousTitre}</Text> : null}
+          {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
         </View>
-        {montant !== undefined ? <Text style={styles.ligneMontant}>{formatCurrency(montant)}</Text> : null}
+        {amount !== undefined ? <Text style={styles.rowAmount}>{formatCurrency(amount)}</Text> : null}
         {onPress ? <Ionicons name="chevron-forward" size={18} color={COLORS.gray[400]} /> : null}
       </View>
-      {pastille ? (
+      {chip ? (
         <View style={{ flexDirection: 'row' }}>
-          <Badge label={pastille.libelle} color={pastille.couleur} bgColor={pastille.fond} size="sm" />
+          <Badge label={chip.label} color={chip.color} bgColor={chip.background} size="sm" />
         </View>
       ) : null}
       {children}
@@ -224,23 +224,23 @@ export function Ligne({
 }
 
 // ─── Boutons d'une demande à traiter ─────────────────────────────────────────
-export function BoutonsDecision({
-  onAccepter,
-  onRefuser,
-  enCours,
-  libelleAccepter = 'Accepter',
-  libelleRefuser = 'Refuser',
+export function DecisionButtons({
+  onAccept,
+  onReject,
+  inProgress,
+  acceptLabel = 'Accepter',
+  rejectLabel = 'Refuser',
 }: {
-  onAccepter: () => void;
-  onRefuser: () => void;
-  enCours?: boolean;
-  libelleAccepter?: string;
-  libelleRefuser?: string;
+  onAccept: () => void;
+  onReject: () => void;
+  inProgress?: boolean;
+  acceptLabel?: string;
+  rejectLabel?: string;
 }) {
   return (
     <View style={styles.decision}>
-      <Button label={libelleRefuser} variant="secondary" size="sm" onPress={onRefuser} disabled={enCours} style={{ flex: 1 }} />
-      <Button label={libelleAccepter} size="sm" onPress={onAccepter} isLoading={enCours} style={{ flex: 1 }} />
+      <Button label={rejectLabel} variant="secondary" size="sm" onPress={onReject} disabled={inProgress} style={{ flex: 1 }} />
+      <Button label={acceptLabel} size="sm" onPress={onAccept} isLoading={inProgress} style={{ flex: 1 }} />
     </View>
   );
 }
@@ -248,28 +248,28 @@ export function BoutonsDecision({
 // ─── Segments (onglets internes à un écran) ──────────────────────────────────
 export function Segments<T extends string>({
   options,
-  valeur,
+  value,
   onChange,
 }: {
-  options: { cle: T; libelle: string; compte?: number }[];
-  valeur: T;
-  onChange: (cle: T) => void;
+  options: { itemKey: T; label: string; count?: number }[];
+  value: T;
+  onChange: (itemKey: T) => void;
 }) {
   return (
     <View style={styles.segments}>
       {options.map((o) => {
-        const choisi = o.cle === valeur;
+        const chosen = o.itemKey === value;
         return (
           <TouchableOpacity
-            key={o.cle}
-            onPress={() => onChange(o.cle)}
-            style={[styles.segment, choisi && styles.segmentChoisi]}
+            key={o.itemKey}
+            onPress={() => onChange(o.itemKey)}
+            style={[styles.segment, chosen && styles.segmentSelected]}
             accessibilityRole="tab"
-            accessibilityState={{ selected: choisi }}
+            accessibilityState={{ selected: chosen }}
           >
-            <Text style={[styles.segmentTexte, choisi && styles.segmentTexteChoisi]} numberOfLines={1}>
-              {o.libelle}
-              {o.compte ? ` (${o.compte})` : ''}
+            <Text style={[styles.segmentText, chosen && styles.segmentTextSelected]} numberOfLines={1}>
+              {o.label}
+              {o.count ? ` (${o.count})` : ''}
             </Text>
           </TouchableOpacity>
         );
@@ -279,36 +279,36 @@ export function Segments<T extends string>({
 }
 
 // ─── Encart d'information ────────────────────────────────────────────────────
-const TONS = {
-  info: { fond: '#EFF4FF', bord: '#C7D7FE', texte: '#1E3A8A', icone: 'information-circle' as Icone },
-  attention: { fond: '#F5F0FF', bord: '#DDD6FE', texte: '#5B21B6', icone: 'alert-circle' as Icone },
-  succes: { fond: '#FFF7ED', bord: '#FED7AA', texte: '#9A3412', icone: 'checkmark-circle' as Icone },
-  erreur: { fond: '#FFF1F2', bord: '#FECDD3', texte: '#881337', icone: 'close-circle' as Icone },
+const TONES = {
+  info: { background: '#EFF4FF', edge: '#C7D7FE', text: '#1E3A8A', glyph: 'information-circle' as IconName },
+  warning: { background: '#F5F0FF', edge: '#DDD6FE', text: '#5B21B6', glyph: 'alert-circle' as IconName },
+  success: { background: '#FFF7ED', edge: '#FED7AA', text: '#9A3412', glyph: 'checkmark-circle' as IconName },
+  error: { background: '#FFF1F2', edge: '#FECDD3', text: '#881337', glyph: 'close-circle' as IconName },
 };
 
-export function Encart({
-  ton = 'info',
-  titre,
-  texte,
+export function Callout({
+  tone = 'info',
+  title,
+  text,
   action,
   style,
 }: {
-  ton?: keyof typeof TONS;
-  titre?: string;
-  texte: string;
-  action?: { libelle: string; onPress: () => void };
+  tone?: keyof typeof TONES;
+  title?: string;
+  text: string;
+  action?: { label: string; onPress: () => void };
   style?: ViewStyle;
 }) {
-  const t = TONS[ton];
+  const t = TONES[tone];
   return (
-    <View style={[styles.encart, { backgroundColor: t.fond, borderColor: t.bord }, style]}>
-      <Ionicons name={t.icone} size={20} color={t.texte} />
+    <View style={[styles.callout, { backgroundColor: t.background, borderColor: t.edge }, style]}>
+      <Ionicons name={t.glyph} size={20} color={t.text} />
       <View style={{ flex: 1, gap: 4 }}>
-        {titre ? <Text style={[styles.encartTitre, { color: t.texte }]}>{titre}</Text> : null}
-        <Text style={[styles.encartTexte, { color: t.texte }]}>{texte}</Text>
+        {title ? <Text style={[styles.calloutTitle, { color: t.text }]}>{title}</Text> : null}
+        <Text style={[styles.calloutText, { color: t.text }]}>{text}</Text>
         {action ? (
           <TouchableOpacity onPress={action.onPress} accessibilityRole="button">
-            <Text style={[styles.encartAction, { color: t.texte }]}>{action.libelle} →</Text>
+            <Text style={[styles.calloutAction, { color: t.text }]}>{action.label} →</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -317,7 +317,7 @@ export function Encart({
 }
 
 // ─── États de chargement ─────────────────────────────────────────────────────
-export interface RequeteAffichable {
+export interface DisplayableQuery {
   isLoading: boolean;
   isError: boolean;
   error: unknown;
@@ -325,88 +325,88 @@ export interface RequeteAffichable {
 }
 
 /** Affiche un skeleton animé pendant le premier chargement, ou l'erreur avec un bouton Réessayer. */
-export function EtatRequete({
-  requete,
-  skeleton = 'lignes',
-  nombre = 3,
+export function QueryStatus({
+  request,
+  skeleton = 'rows',
+  count = 3,
   children,
 }: {
-  requete: RequeteAffichable;
-  skeleton?: 'tuiles' | 'lignes';
-  nombre?: number;
+  request: DisplayableQuery;
+  skeleton?: 'tiles' | 'rows';
+  count?: number;
   children: React.ReactNode;
 }) {
-  if (requete.isLoading) {
-    return <SkeletonGroupe type={skeleton} nombre={nombre} />;
+  if (request.isLoading) {
+    return <SkeletonGroup type={skeleton} count={count} />;
   }
-  if (requete.isError) {
+  if (request.isError) {
     return (
-      <Encart
-        ton="erreur"
-        titre="Chargement impossible"
-        texte={messageErreur(requete.error)}
-        action={{ libelle: 'Réessayer', onPress: () => void requete.refetch() }}
+      <Callout
+        tone="error"
+        title="Chargement impossible"
+        text={describeError(request.error)}
+        action={{ label: 'Réessayer', onPress: () => void request.refetch() }}
       />
     );
   }
   return <>{children}</>;
 }
 
-export function Vide({ texte }: { texte: string }) {
+export function Empty({ text }: { text: string }) {
   return (
-    <View style={styles.vide}>
+    <View style={styles.blank}>
       <Ionicons name="file-tray-outline" size={28} color={COLORS.gray[400]} />
-      <Text style={styles.videTexte}>{texte}</Text>
+      <Text style={styles.blankText}>{text}</Text>
     </View>
   );
 }
 
 // ─── Saisie d'un montant ─────────────────────────────────────────────────────
-export function ChampMontant({
+export function AmountField({
   label,
-  valeur,
+  value,
   onChange,
-  erreur,
-  aide,
-  desactive = false,
+  error: errorText,
+  hint: aid,
+  locked = false,
 }: {
   label: string;
-  valeur: string;
-  onChange: (texte: string) => void;
-  erreur?: string;
-  aide?: string;
+  value: string;
+  onChange: (text: string) => void;
+  error?: string;
+  hint?: string;
   /** Saisie visible mais fermée (exemple : solidarité déjà entièrement versée). */
-  desactive?: boolean;
+  locked?: boolean;
 }) {
   return (
-    <View style={desactive ? styles.champDesactive : undefined} accessibilityState={{ disabled: desactive }}>
+    <View style={locked ? styles.fieldDisabled : undefined} accessibilityState={{ disabled: locked }}>
       <Input
         label={label}
-        value={valeur}
+        value={value}
         onChangeText={(t) => onChange(t.replace(/[^\d\s]/g, ''))}
         keyboardType="number-pad"
-        placeholder={desactive ? 'Rien à verser' : '0'}
-        editable={!desactive}
-        error={erreur}
-        hint={aide}
-        rightIcon={<Text style={styles.devise}>FCFA</Text>}
+        placeholder={locked ? 'Rien à verser' : '0'}
+        editable={!locked}
+        error={errorText}
+        hint={aid}
+        rightIcon={<Text style={styles.currencyCode}>FCFA</Text>}
       />
     </View>
   );
 }
 
-export function LigneInfo({ libelle, valeur }: { libelle: string; valeur: string }) {
+export function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.ligneInfo}>
-      <Text style={styles.ligneInfoLibelle}>{libelle}</Text>
-      <Text style={styles.ligneInfoValeur}>{valeur}</Text>
+    <View style={styles.infoRow}>
+      <Text style={styles.infoRowLabel}>{label}</Text>
+      <Text style={styles.infoRowValue}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  ecran: { flex: 1, backgroundColor: COLORS.gray[50] },
-  entete: {
+  page: { flex: 1, backgroundColor: COLORS.gray[50] },
+  pageHeader: {
     backgroundColor: COLORS.gray[50],
     paddingHorizontal: 20,
     paddingBottom: 6,
@@ -414,10 +414,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  boutonEntete: { flexDirection: 'row', alignItems: 'center', marginLeft: -6, paddingVertical: 6, paddingRight: 8 },
-  retourTexte: { color: COLORS.primary, fontSize: 17 },
-  titre: { color: COLORS.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6 },
-  sousTitre: { color: COLORS.gray[600], fontSize: 14, marginTop: 3 },
+  headerButton: { flexDirection: 'row', alignItems: 'center', marginLeft: -6, paddingVertical: 6, paddingRight: 8 },
+  backText: { color: COLORS.primary, fontSize: 17 },
+  title: { color: COLORS.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6 },
+  subtitle: { color: COLORS.gray[600], fontSize: 14, marginTop: 3 },
   avatar: {
     width: 44,
     height: 44,
@@ -431,22 +431,22 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     elevation: 1,
   },
-  avatarTexte: { color: COLORS.ink, fontWeight: '700', fontSize: 15 },
-  contenu: { paddingHorizontal: 20, paddingTop: 8, gap: 16, paddingBottom: 130, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  avatarText: { color: COLORS.ink, fontWeight: '700', fontSize: 15 },
+  contentArea: { paddingHorizontal: 20, paddingTop: 8, gap: 16, paddingBottom: 130, width: '100%', maxWidth: 720, alignSelf: 'center' },
   section: { gap: 10 },
-  sectionEntete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitre: { fontSize: 19, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.3 },
-  grille: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tuile: { flexGrow: 1, flexBasis: '45%', gap: 6, padding: 14 },
-  tuileHaut: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tuileLibelle: { fontSize: 12, color: COLORS.gray[600], fontWeight: '600', flex: 1 },
-  tuileValeur: { fontSize: 21, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
-  tuileAide: { fontSize: 12, color: COLORS.gray[600] },
-  ligne: { gap: 8, padding: 14 },
-  ligneHaut: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  ligneTitre: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
-  ligneSousTitre: { fontSize: 13, color: COLORS.gray[600] },
-  ligneMontant: { fontSize: 15, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sectionTitle: { fontSize: 19, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.3 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: { flexGrow: 1, flexBasis: '45%', gap: 6, padding: 14 },
+  tileTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tileLabel: { fontSize: 12, color: COLORS.gray[600], fontWeight: '600', flex: 1 },
+  tileValue: { fontSize: 21, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  tileHint: { fontSize: 12, color: COLORS.gray[600] },
+  row: { gap: 8, padding: 14 },
+  rowTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  rowTitle: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
+  rowSubtitle: { fontSize: 13, color: COLORS.gray[600] },
+  rowAmount: { fontSize: 15, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
   decision: { flexDirection: 'row', gap: 10, marginTop: 4 },
   segments: {
     flexDirection: 'row',
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   segment: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
-  segmentChoisi: {
+  segmentSelected: {
     backgroundColor: COLORS.white,
     shadowColor: '#000',
     shadowOpacity: 0.12,
@@ -464,19 +464,19 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     elevation: 2,
   },
-  segmentTexte: { fontSize: 14, fontWeight: '600', color: COLORS.gray[600] },
-  segmentTexteChoisi: { color: COLORS.ink },
-  encart: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, borderWidth: 1 },
-  encartTitre: { fontSize: 14, fontWeight: '700' },
-  encartTexte: { fontSize: 14, lineHeight: 20 },
-  encartAction: { fontSize: 14, fontWeight: '700', marginTop: 2 },
+  segmentText: { fontSize: 14, fontWeight: '600', color: COLORS.gray[600] },
+  segmentTextSelected: { color: COLORS.ink },
+  callout: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, borderWidth: 1 },
+  calloutTitle: { fontSize: 14, fontWeight: '700' },
+  calloutText: { fontSize: 14, lineHeight: 20 },
+  calloutAction: { fontSize: 14, fontWeight: '700', marginTop: 2 },
   etat: { alignItems: 'center', padding: 24, gap: 8 },
-  etatTexte: { color: COLORS.gray[600], fontSize: 13 },
-  vide: { alignItems: 'center', padding: 20, gap: 6 },
-  videTexte: { color: COLORS.gray[600], fontSize: 13, textAlign: 'center' },
-  devise: { color: COLORS.gray[600], fontWeight: '700', fontSize: 13 },
-  champDesactive: { opacity: 0.45 },
-  ligneInfo: {
+  statusText: { color: COLORS.gray[600], fontSize: 13 },
+  blank: { alignItems: 'center', padding: 20, gap: 6 },
+  blankText: { color: COLORS.gray[600], fontSize: 13, textAlign: 'center' },
+  currencyCode: { color: COLORS.gray[600], fontWeight: '700', fontSize: 13 },
+  fieldDisabled: { opacity: 0.45 },
+  infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 10,
@@ -484,6 +484,6 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.gray[200],
     gap: 12,
   },
-  ligneInfoLibelle: { color: COLORS.gray[600], fontSize: 14, flexShrink: 1 },
-  ligneInfoValeur: { color: COLORS.ink, fontSize: 14, fontWeight: '700', textAlign: 'right', flexShrink: 1, fontVariant: ['tabular-nums'] },
+  infoRowLabel: { color: COLORS.gray[600], fontSize: 14, flexShrink: 1 },
+  infoRowValue: { color: COLORS.ink, fontSize: 14, fontWeight: '700', textAlign: 'right', flexShrink: 1, fontVariant: ['tabular-nums'] },
 });

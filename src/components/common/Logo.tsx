@@ -2,9 +2,9 @@ import React from 'react';
 import { Image, type ImageStyle, type StyleProp } from 'react-native';
 
 const SOURCES = {
-  couleur: require('@/assets/images/logo.png'),
-  blanc: require('@/assets/images/logo-blanc.png'),
-  sombre: require('@/assets/images/logo-sombre.png'),
+  color: require('@/assets/images/logo.png'),
+  white: require('@/assets/images/logo-blanc.png'),
+  dark: require('@/assets/images/logo-sombre.png'),
 };
 
 /**
@@ -12,18 +12,18 @@ const SOURCES = {
  * autour d'un point, le membre. « blanc » sur fond orange, « sombre » sur fond brun foncé.
  */
 export function Logo({
-  taille = 72,
-  variante = 'couleur',
+  size = 72,
+  variant = 'color',
   style,
 }: {
-  taille?: number;
-  variante?: keyof typeof SOURCES;
+  size?: number;
+  variant?: keyof typeof SOURCES;
   style?: StyleProp<ImageStyle>;
 }) {
   return (
     <Image
-      source={SOURCES[variante]}
-      style={[{ width: taille, height: taille }, style]}
+      source={SOURCES[variant]}
+      style={[{ width: size, height: size }, style]}
       resizeMode="contain"
       accessibilityRole="image"
       accessibilityLabel="Logo de la Mutuelle ENSPY"

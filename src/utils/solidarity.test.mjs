@@ -20,68 +20,68 @@ async function loadTypeScriptModule(fileName) {
   );
 }
 
-const { calculerSolidariteVersee } = await loadTypeScriptModule('./solidarite.ts');
+const { computeSolidarityPaid } = await loadTypeScriptModule('./solidarity.ts');
 const { formatCurrency } = await loadTypeScriptModule('./format.ts');
 
 test('membre ayant tout versé : affiche 150 000 FCFA depuis les versements validés', () => {
-  const montant = calculerSolidariteVersee({
-    versements: [
+  const amount = computeSolidarityPaid({
+    payments: [
       { raison: 'solidarite', statut: 'accepte', montant: 100_000 },
       { raison: 'solidarite', statut: 'accepte', montant: 50_000 },
       { raison: 'epargne', statut: 'accepte', montant: 200_000 },
     ],
-    fiche: { detteSolidarite: 0, solidaritePayee: true },
-    parametres: { montantSolidarite: 150_000 },
+    profile: { detteSolidarite: 0, solidaritePayee: true },
+    settings: { montantSolidarite: 150_000 },
   });
 
-  assert.equal(montant, 150_000);
-  assert.equal(formatCurrency(montant).replace(/\s/gu, ' '), '150 000 FCFA');
+  assert.equal(amount, 150_000);
+  assert.equal(formatCurrency(amount).replace(/\s/gu, ' '), '150 000 FCFA');
 });
 
 test('membre ayant tout versé sans historique de versement : repli sur la référence', () => {
-  const montant = calculerSolidariteVersee({
-    versements: [],
-    fiche: { detteSolidarite: 0, solidaritePayee: true },
-    parametres: { montantSolidarite: 150_000 },
+  const amount = computeSolidarityPaid({
+    payments: [],
+    profile: { detteSolidarite: 0, solidaritePayee: true },
+    settings: { montantSolidarite: 150_000 },
   });
 
-  assert.equal(montant, 150_000);
-  assert.equal(formatCurrency(montant).replace(/\s/gu, ' '), '150 000 FCFA');
+  assert.equal(amount, 150_000);
+  assert.equal(formatCurrency(amount).replace(/\s/gu, ' '), '150 000 FCFA');
 });
 
 test('membre ayant versé une partie : compte uniquement les versements validés', () => {
-  const montant = calculerSolidariteVersee({
-    versements: [
+  const amount = computeSolidarityPaid({
+    payments: [
       { raison: 'solidarite', statut: 'accepte', montant: 75_000 },
       { raison: 'solidarite', statut: 'en_attente', montant: 75_000 },
       { raison: 'solidarite', statut: 'refuse', montant: 25_000 },
     ],
-    fiche: { detteSolidarite: 75_000, solidaritePayee: false },
-    parametres: { montantSolidarite: 150_000 },
+    profile: { detteSolidarite: 75_000, solidaritePayee: false },
+    settings: { montantSolidarite: 150_000 },
   });
 
-  assert.equal(montant, 75_000);
-  assert.equal(formatCurrency(montant).replace(/\s/gu, ' '), '75 000 FCFA');
+  assert.equal(amount, 75_000);
+  assert.equal(formatCurrency(amount).replace(/\s/gu, ' '), '75 000 FCFA');
 });
 
 test('membre ayant versé une partie sans historique : calcule référence moins dette', () => {
-  const montant = calculerSolidariteVersee({
-    versements: [],
-    fiche: { detteSolidarite: 75_000, solidaritePayee: false },
-    parametres: { montantSolidarite: 150_000 },
+  const amount = computeSolidarityPaid({
+    payments: [],
+    profile: { detteSolidarite: 75_000, solidaritePayee: false },
+    settings: { montantSolidarite: 150_000 },
   });
 
-  assert.equal(montant, 75_000);
-  assert.equal(formatCurrency(montant).replace(/\s/gu, ' '), '75 000 FCFA');
+  assert.equal(amount, 75_000);
+  assert.equal(formatCurrency(amount).replace(/\s/gu, ' '), '75 000 FCFA');
 });
 
 test("membre n'ayant rien versé : affiche 0 FCFA (même avec renflouement ajouté à la dette)", () => {
-  const montant = calculerSolidariteVersee({
-    versements: [{ raison: 'solidarite', statut: 'en_attente', montant: 50_000 }],
-    fiche: { detteSolidarite: 170_000, solidaritePayee: false },
-    parametres: { montantSolidarite: 150_000 },
+  const amount = computeSolidarityPaid({
+    payments: [{ raison: 'solidarite', statut: 'en_attente', montant: 50_000 }],
+    profile: { detteSolidarite: 170_000, solidaritePayee: false },
+    settings: { montantSolidarite: 150_000 },
   });
 
-  assert.equal(montant, 0);
-  assert.equal(formatCurrency(montant), '0 FCFA');
+  assert.equal(amount, 0);
+  assert.equal(formatCurrency(amount), '0 FCFA');
 });
