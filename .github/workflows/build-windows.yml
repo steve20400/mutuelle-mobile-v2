@@ -17,7 +17,6 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 40
     env:
-      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://mutuelle-back-v2.onrender.com' }}
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
     steps:
@@ -32,6 +31,15 @@ jobs:
 
       - name: Installer les dependances de l'application
         run: npm ci
+
+      - name: Adresse du serveur
+        shell: bash
+        run: |
+          # Valeur du depot : fichier .env.production (aucune adresse ecrite dans le workflow)
+          grep -E '^EXPO_PUBLIC_' .env.production >> "$GITHUB_ENV"
+          surcharge="${{ vars.API_URL }}"
+          if [ -n "$surcharge" ]; then echo "EXPO_PUBLIC_API_URLS=$surcharge" >> "$GITHUB_ENV"; fi
+          echo "Serveur cible : ${surcharge:-$(grep -E '^EXPO_PUBLIC_API_URLS=' .env.production | cut -d= -f2-)}"
 
       - name: Assembler la version web
         run: npx expo export --platform web --output-dir dist

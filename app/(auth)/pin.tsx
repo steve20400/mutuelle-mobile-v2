@@ -14,6 +14,7 @@ import { savePIN, verifyPIN, hasPIN } from '@/src/hooks/usePIN';
 import { useForgotPIN } from '@/src/hooks/useAuth';
 import { destinationApresConnexion, useAuthStore } from '@/src/store/authStore';
 import { confirmer } from '@/src/utils/confirmer';
+import { ROUTES } from '@/src/navigation/routes';
 
 type Mode = 'loading' | 'create' | 'confirm' | 'verify';
 
@@ -106,7 +107,7 @@ export default function PinScreen() {
     if (ok) await forgotPIN();
   };
 
-  if (!session) return <Redirect href="/(auth)/login" />;
+  if (!session) return <Redirect href={ROUTES.auth.connexion} />;
 
   if (mode === 'loading') {
     return (

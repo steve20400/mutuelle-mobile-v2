@@ -1,0 +1,13 @@
+# Exclus de l'image de développement : dépendances (réinstallées par npm ci),
+# fichiers produits et configuration du poste
+node_modules
+.expo
+dist
+web-build
+android
+ios
+.git
+.github
+desktop
+.env
+.env*.local

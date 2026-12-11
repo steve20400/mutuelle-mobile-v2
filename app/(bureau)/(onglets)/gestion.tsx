@@ -14,6 +14,7 @@ import { useToast } from '@/src/store/toastStore';
 import { confirmer } from '@/src/utils/confirmer';
 import { formatCurrency, formatDate } from '@/src/utils/format';
 import { lireMontant } from '@/src/utils/libelles';
+import { ROUTES } from '@/src/navigation/routes';
 
 type Vue = 'exercice' | 'parametres' | 'aides';
 
@@ -21,7 +22,7 @@ type Vue = 'exercice' | 'parametres' | 'aides';
 export default function Gestion() {
   const intitule = useIntitule();
   const [vue, setVue] = useState<Vue>('exercice');
-  if (intitule !== 'SECRETAIRE_GENERAL') return <Redirect href="/(bureau)/(onglets)/tableau-de-bord" />;
+  if (intitule !== 'SECRETAIRE_GENERAL') return <Redirect href={ROUTES.bureau.tableauDeBord} />;
 
   return (
     <Ecran titre="Gestion" sousTitre="Exercices, règles et aides">
