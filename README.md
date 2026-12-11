@@ -6,6 +6,23 @@ routes en français sous `/api`). La version 2.0.0 est une refonte : l'ancienne
 application (v1.0.0) appelait un autre back-end, au modèle différent (sessions,
 bilans), dont il ne restait aucune route compatible.
 
+## Installation en une commande
+
+```bash
+./scripts/installer.sh            # Linux, macOS (Node.js 20.19 ou plus récent)
+scripts\installer.bat             # Windows (double-clic possible)
+./scripts/installer.sh --docker   # sans Node.js : Expo tourne dans Docker
+```
+
+Le script vérifie Node.js, installe les dépendances exactes de `package-lock.json`
+(`npm ci` ; elles ne sont jamais stockées dans le dépôt), crée `.env`, relie l'application
+au back-end local s'il tourne sur ce PC (sinon au serveur en ligne), choisit un port libre
+pour Expo, puis démarre Expo : scanner le QR code avec **Expo Go**, téléphone et PC sur le
+même Wi-Fi. Pour un environnement complet hors ligne, lancer d'abord l'installateur du
+dépôt back-end (MySQL, API et données de test fictives dans Docker).
+
+Comptes de test du back-end local : voir le README du back-end (mot de passe `Test2026!`).
+
 ## Deux connexions, cinq rôles
 
 | Connexion | Rôle | Onglets |
@@ -34,7 +51,11 @@ app/                      écrans (expo-router)
   (membre)/               activation, inscription, puis onglets du membre
   (bureau)/               onglets du bureau filtrés par rôle, fiche membre, nouveau membre
   compte.tsx              compte, commun aux deux connexions
-src/api/                  client HTTP (jeton, renouvellement, erreurs), routes, types
+src/navigation/routes.ts  table des écrans : seul endroit où leurs chemins sont écrits
+src/api/routes.ts         routes du serveur appelées par l'application
+src/api/services.ts       une fonction par route du serveur
+src/api/client.ts         client HTTP : choix de l'adresse, jeton, renouvellement, erreurs
+src/config/               réglages lus dans les fichiers .env
 src/hooks/useDonnees.ts   lectures et actions (TanStack Query)
 src/store/authStore.ts    session : type de compte, membre, poste, verrouillage
 src/components/kit.tsx    briques d'écran (en-tête, tuiles, listes, encarts, segments)
@@ -43,15 +64,40 @@ src/utils/libelles.ts     libellés et couleurs des statuts
 
 ## Configuration
 
-L'adresse du back-end est lue **à la compilation** dans `EXPO_PUBLIC_API_URL`
-(par défaut `https://mutuelle-back-v2.onrender.com`). Les jetons JWT renvoyés à la
-connexion sont envoyés à chaque requête et renouvelés par `POST /api/auth/refresh`,
-ce qui permet d'activer `SECURITE_JWT_OBLIGATOIRE` côté back-end sans modifier l'application.
+Aucune adresse n'est écrite dans le code : elles sont dans les fichiers d'environnement,
+lus par Expo **à la compilation** (seules les variables `EXPO_PUBLIC_*` entrent dans l'application).
+
+| Fichier | Rôle | Versionné |
+|---|---|---|
+| `.env.example` | modèle commenté de toutes les variables | oui |
+| `.env.production` | serveur en ligne, pour l'APK, la version Windows et la CI | oui (aucun secret) |
+| `.env` | poste du développeur, créé par l'installateur | non |
+
+`EXPO_PUBLIC_API_URLS` accepte plusieurs adresses séparées par des virgules : elles sont
+essayées dans l'ordre et la première qui répond est retenue (utile quand le back-end local
+s'est replié sur un autre port). Le serveur de développement Expo choisit de même le premier
+port libre de `EXPO_PORTS`. L'adresse utilisée s'affiche dans l'écran **Compte**.
+
+Les jetons JWT renvoyés à la connexion sont envoyés à chaque requête et renouvelés par
+`POST /api/auth/refresh`, ce qui permet d'activer `SECURITE_JWT_OBLIGATOIRE` côté back-end
+sans modifier l'application.
+
+## Routes
+
+- **Écrans** : `src/navigation/routes.ts` (objet `ROUTES`, rangé par espace : entrée,
+  authentification, membre, bureau). Les écrans, redirections et boutons de navigation ne
+  contiennent aucun chemin écrit en dur.
+- **Serveur** : `src/api/routes.ts` (objet `ROUTES_API`), repris par `src/api/services.ts`.
+
+## Dépendances
+
+Liste complète avec les versions exactes installées : [`DEPENDANCES.md`](DEPENDANCES.md).
 
 ## Intégration continue
 
-- `verifier.yml` : à chaque poussée, types TypeScript, ESLint et assemblage du
-  bundle JavaScript Android.
+- `verifier.yml` : à chaque poussée, installation par `scripts/installer.sh`, tests
+  unitaires, types TypeScript, ESLint, assemblage du bundle Android (avec contrôle de
+  l'adresse reprise de `.env.production`), et démarrage d'Expo dans Docker.
 - `build-apk.yml` : APK Android en artefact, sur `main`, les branches `refonte/*`
   et chaque étiquette `v*`.
 
@@ -71,3 +117,8 @@ fusionnée dans `main` avec `--no-ff`, puis étiquetée.
 
 - `v1.0.0` : application du cours, branchée sur l'ancien back-end.
 - `v2.0.0` : refonte sur `mutuelle-back-v2`.
+- `v2.1.0`, `v2.2.0` : corrections de la phase 1, version Windows.
+- `v2.3.0` : configuration par fichiers `.env`, tables de routes, installateur, environnement
+  Docker, dépendances inutilisées retirées.
+
+La branche `phase1/version2` porte la même application aux couleurs de l'ENSPY.

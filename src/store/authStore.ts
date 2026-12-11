@@ -3,6 +3,7 @@ import { SECURE_STORE_KEYS } from '@/src/constants';
 import { stockage } from '@/src/lib/storage';
 import { effacerJetons, enregistrerJetons, surSessionExpiree } from '@/src/api/client';
 import type { IntitulePoste, Membre, Poste, ReponseConnexion, Role } from '@/src/api/types';
+import { ROUTES } from '@/src/navigation/routes';
 
 export type TypeCompte = 'membre' | 'bureau';
 
@@ -117,9 +118,9 @@ export const useMembreId = (): string | null => useAuthStore((s) => s.session?.m
 
 /** Écran d'arrivée selon le type de compte et l'avancement du membre. */
 export function destinationApresConnexion(session: Session | null): string {
-  if (!session) return '/(auth)/login';
-  if (session.type === 'bureau') return '/(bureau)/(onglets)/tableau-de-bord';
-  if (!session.membre.compteVerifie) return '/(membre)/activer';
-  if (!session.membre.inscriptionPayee) return '/(membre)/inscription';
-  return '/(membre)/(onglets)/accueil';
+  if (!session) return ROUTES.auth.connexion;
+  if (session.type === 'bureau') return ROUTES.bureau.tableauDeBord;
+  if (!session.membre.compteVerifie) return ROUTES.membre.activation;
+  if (!session.membre.inscriptionPayee) return ROUTES.membre.inscription;
+  return ROUTES.membre.accueil;
 }

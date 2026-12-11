@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { COLORS } from '@/src/constants';
 import { useAuthStore } from '@/src/store/authStore';
+import { ROUTES } from '@/src/navigation/routes';
 
 /** Point d'entrée : connexion si personne n'est connecté, sinon code PIN puis espace du compte. */
 export default function Index() {
@@ -15,5 +16,5 @@ export default function Index() {
       </View>
     );
   }
-  return <Redirect href={etat === 'connecte' ? '/(auth)/pin' : '/(auth)/login'} />;
+  return <Redirect href={etat === 'connecte' ? ROUTES.auth.pin : ROUTES.auth.connexion} />;
 }

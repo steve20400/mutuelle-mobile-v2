@@ -19,6 +19,7 @@ import { useAuthStore } from '@/src/store/authStore';
 import { initiales, type Pastille } from '@/src/utils/libelles';
 import { formatCurrency } from '@/src/utils/format';
 import { messageErreur } from '@/src/api/client';
+import { ROUTES } from '@/src/navigation/routes';
 
 type Icone = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -74,7 +75,7 @@ export function Ecran({ titre, sousTitre, children, retour = false, actualiser }
       <View style={[styles.entete, { paddingTop: top + 12 }]}>
         {retour ? (
           <TouchableOpacity
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace(ROUTES.racine))}
             style={styles.boutonEntete}
             accessibilityRole="button"
             accessibilityLabel="Retour"
@@ -94,7 +95,7 @@ export function Ecran({ titre, sousTitre, children, retour = false, actualiser }
         </View>
         {!retour && membre ? (
           <TouchableOpacity
-            onPress={() => router.push('/compte')}
+            onPress={() => router.push(ROUTES.compte)}
             style={styles.avatar}
             accessibilityRole="button"
             accessibilityLabel="Mon compte"

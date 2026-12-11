@@ -30,7 +30,9 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# fichiers d'environnement du poste (modèle versionné : .env.example ;
+# .env.production, sans secret, est versionné pour les compilations livrées)
+.env
 .env*.local
 
 # typescript

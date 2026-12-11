@@ -29,6 +29,7 @@ import {
 import { formatCurrency, formatDate } from '@/src/utils/format';
 import { calculerSolidariteVersee } from '@/src/utils/solidarite';
 import { messageErreur } from '@/src/api/client';
+import { ROUTES } from '@/src/navigation/routes';
 
 interface Operation {
   id: string;
@@ -118,7 +119,7 @@ export default function AccueilMembre() {
         {/* Un seul raccourci : les autres actions sont déjà dans la barre d'onglets (KENNE DIHA) */}
         <TouchableOpacity
           style={styles.epargner}
-          onPress={() => router.push({ pathname: '/(membre)/(onglets)/mes-versements', params: { vue: 'epargne' } })}
+          onPress={() => router.push({ pathname: ROUTES.membre.versements, params: { vue: 'epargne' } })}
           accessibilityRole="button"
           accessibilityLabel="Épargner"
         >
@@ -140,7 +141,7 @@ export default function AccueilMembre() {
           ton="erreur"
           titre="Emprunt arrivé à échéance"
           texte={`Votre emprunt de ${formatCurrency(p.montant)} devait être remboursé le ${formatDate(p.dateEcheance)}. Reste : ${formatCurrency(p.montantARembourser)}. Une pénalité peut être appliquée.`}
-          action={{ libelle: 'Rembourser', onPress: () => router.push('/(membre)/(onglets)/mes-emprunts') }}
+          action={{ libelle: 'Rembourser', onPress: () => router.push(ROUTES.membre.emprunts) }}
         />
       ))}
 
@@ -152,7 +153,7 @@ export default function AccueilMembre() {
           texte={`${formatCurrency(s.montant)} vous ont été accordés. Confirmez la réception une fois l'argent reçu.`}
           action={{
             libelle: 'Confirmer la réception',
-            onPress: () => router.push({ pathname: '/(membre)/(onglets)/mes-demandes', params: { vue: 'suivi' } }),
+            onPress: () => router.push({ pathname: ROUTES.membre.demandes, params: { vue: 'suivi' } }),
           }}
         />
       ))}
@@ -164,7 +165,7 @@ export default function AccueilMembre() {
           texte={`Il vous reste ${formatCurrency(fiche.detteSolidarite)} à verser pour cet exercice. Sans elle, les aides et les emprunts restent fermés.`}
           action={{
             libelle: 'Verser maintenant',
-            onPress: () => router.push({ pathname: '/(membre)/(onglets)/mes-versements', params: { vue: 'solidarite' } }),
+            onPress: () => router.push({ pathname: ROUTES.membre.versements, params: { vue: 'solidarite' } }),
           }}
         />
       ) : null}
@@ -193,7 +194,7 @@ export default function AccueilMembre() {
           aide={detteSolidarite > 0 ? `Reste dû : ${formatCurrency(detteSolidarite)}` : 'À jour'}
           chargement={chargementSolidarite}
           onPress={() =>
-            router.push({ pathname: '/(membre)/(onglets)/mes-versements', params: { vue: 'solidarite' } })
+            router.push({ pathname: ROUTES.membre.versements, params: { vue: 'solidarite' } })
           }
         />
       </Grille>

@@ -6,8 +6,7 @@ import Constants from 'expo-constants';
 import { Button, Card, Input } from '@/src/components/ui';
 import { Ecran, Encart, LigneInfo, Section } from '@/src/components/kit';
 import { api } from '@/src/api/services';
-import { messageErreur } from '@/src/api/client';
-import { API_BASE_URL } from '@/src/constants';
+import { adresseServeur, messageErreur } from '@/src/api/client';
 import { clearPIN } from '@/src/hooks/usePIN';
 import { useDeconnexion } from '@/src/hooks/useAuth';
 import { roleDe, useAuthStore } from '@/src/store/authStore';
@@ -15,6 +14,7 @@ import { useToast } from '@/src/store/toastStore';
 import { confirmer } from '@/src/utils/confirmer';
 import { formatDate } from '@/src/utils/format';
 import { LIBELLE_ROLE, RESUME_ROLE, nomComplet } from '@/src/utils/libelles';
+import { ROUTES } from '@/src/navigation/routes';
 
 export default function MonCompte() {
   const router = useRouter();
@@ -22,7 +22,7 @@ export default function MonCompte() {
   const lock = useAuthStore((s) => s.lock);
   const deconnecter = useDeconnexion();
 
-  if (!session) return <Redirect href="/(auth)/login" />;
+  if (!session) return <Redirect href={ROUTES.auth.connexion} />;
   const role = roleDe(session);
   const { membre, poste } = session;
 
@@ -43,7 +43,7 @@ export default function MonCompte() {
     });
     if (!ok) return;
     await clearPIN();
-    router.replace('/(auth)/pin');
+    router.replace(ROUTES.auth.pin);
   };
 
   return (
@@ -81,7 +81,7 @@ export default function MonCompte() {
       <Section titre="À propos">
         <Card style={{ gap: 0 }}>
           <LigneInfo libelle="Version de l'application" valeur={Constants.expoConfig?.version ?? '-'} />
-          <LigneInfo libelle="Serveur" valeur={API_BASE_URL.replace(/^https?:\/\//, '')} />
+          <LigneInfo libelle="Serveur" valeur={adresseServeur().replace(/^https?:\/\//, '')} />
         </Card>
       </Section>
     </Ecran>
