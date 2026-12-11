@@ -5,7 +5,7 @@
  * variables préfixées EXPO_PUBLIC_ sont recopiées dans l'application. Aucune adresse n'est
  * écrite dans le code ; les valeurs possibles sont décrites dans .env.example.
  *   .env.production  serveur en ligne, utilisé par l'APK, la version Windows et la CI
- *   .env             poste du développeur, créé par scripts/installer.sh (non versionné)
+ *   .env             poste du développeur, créé par scripts/install.sh (non versionné)
  */
 
 /** « a, b/ ,c » -> ['a', 'b', 'c'] : espaces et barres obliques finales retirés. */
@@ -27,7 +27,7 @@ export const SERVER_URLS: readonly string[] = parseList(
 
 if (SERVER_URLS.length === 0) {
   throw new Error(
-    'Adresse du serveur absente : lancez scripts/installer.sh (ou copiez .env.example en .env) ' +
+    'Adresse du serveur absente : lancez scripts/install.sh (ou copiez .env.example en .env) ' +
       'puis renseignez EXPO_PUBLIC_API_URLS.'
   );
 }

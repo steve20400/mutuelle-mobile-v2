@@ -84,7 +84,7 @@ function AidRequest({ memberId }: { memberId?: string }) {
     const ok = await askConfirmation({
       title: "Demander une aide",
       message: `Aide « ${aid.typeAide} » de ${formatCurrency(aid.montant)}. Le secrétaire général puis le trésorier examineront la demande.`,
-      askConfirmation: 'Envoyer la demande',
+      confirmLabel: 'Envoyer la demande',
     });
     if (ok) submit.mutate(aid.typeAide, { onSuccess: () => setChoice(null) });
   };
@@ -153,7 +153,7 @@ function WithdrawalRequest({ memberId, savings }: { memberId?: string; savings: 
     const ok = await askConfirmation({
       title: 'Demander un retrait',
       message: `Retrait de ${formatCurrency(amount)} sur votre épargne. Il sera examiné par le secrétaire général puis payé par le trésorier.`,
-      askConfirmation: 'Envoyer la demande',
+      confirmLabel: 'Envoyer la demande',
     });
     if (ok) submit.mutate(amount, { onSuccess: () => setEntry('') });
   };

@@ -73,7 +73,7 @@ export default function MyLoans() {
         `Intérêts retenus à l'octroi : ${formatCurrency(interestTotal)}\n` +
         `Vous recevrez : ${formatCurrency(amount - interestTotal)}\n` +
         `À rembourser sous ${maxMonths} mois : ${formatCurrency(amount)}`,
-      askConfirmation: 'Envoyer la demande',
+      confirmLabel: 'Envoyer la demande',
     });
     if (ok) submit.mutate(amount, { onSuccess: () => setEntry('') });
   };

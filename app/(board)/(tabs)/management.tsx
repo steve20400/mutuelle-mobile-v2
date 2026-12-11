@@ -55,7 +55,7 @@ function FiscalYear() {
       title: 'Ouvrir un nouvel exercice',
       message:
         "Le renflouement est réparti entre les membres actifs : chacun reçoit une part d'inscription et une part de solidarité à payer.",
-      askConfirmation: 'Ouvrir',
+      confirmLabel: 'Ouvrir',
     });
     if (!ok) return;
     open.mutate(false, {
@@ -65,7 +65,7 @@ function FiscalYear() {
         const force = await askConfirmation({
           title: 'Emprunts non remboursés',
           message: `${error.message}\n\nOuvrir quand même ? Les emprunts en cours seront reportés sur le nouvel exercice.`,
-          askConfirmation: 'Ouvrir quand même',
+          confirmLabel: 'Ouvrir quand même',
           destructive: true,
         });
         if (force) open.mutate(true, { onSuccess: setResult });
@@ -77,7 +77,7 @@ function FiscalYear() {
     const ok = await askConfirmation({
       title: "Clôturer l'exercice",
       message: 'Plus aucun versement ni demande ne sera possible avant l’ouverture du prochain exercice.',
-      askConfirmation: 'Clôturer',
+      confirmLabel: 'Clôturer',
       destructive: true,
     });
     if (ok) close.mutate(undefined, { onSuccess: () => setResult(null) });
@@ -185,7 +185,7 @@ function SettingsPanel() {
     const ok = await askConfirmation({
       title: 'Enregistrer les règles',
       message: 'Les nouvelles règles s’appliquent aux prochaines opérations de tous les membres.',
-      askConfirmation: 'Enregistrer',
+      confirmLabel: 'Enregistrer',
     });
     if (ok) save.mutate(modified);
   };
@@ -249,7 +249,7 @@ function AidsTab() {
     const ok = await askConfirmation({
       title: "Supprimer ce type d'aide",
       message: `« ${a.typeAide} » ne pourra plus être demandée par les membres.`,
-      askConfirmation: 'Supprimer',
+      confirmLabel: 'Supprimer',
       destructive: true,
     });
     if (ok) remove.mutate(a);

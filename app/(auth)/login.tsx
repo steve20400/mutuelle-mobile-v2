@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Input } from '@/src/components/ui';
 import { Callout, Segments } from '@/src/components/kit';
 import { Logo } from '@/src/components/common/Logo';
+import { ServerSetting } from '@/src/components/common/ServerSetting';
 import { COLORS } from '@/src/constants';
 import { useSignIn } from '@/src/hooks/useAuth';
 import { describeError } from '@/src/api/client';
@@ -159,6 +160,7 @@ export default function LoginScreen() {
               text="Il s'endort après 15 minutes sans visite (hébergement gratuit). Le réveil peut prendre jusqu'à 2 minutes : gardez l'application ouverte, la connexion se fera toute seule."
             />
           ) : null}
+          <ServerSetting />
         </View>
 
         <View style={{ flex: 1 }} />

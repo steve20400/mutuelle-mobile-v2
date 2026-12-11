@@ -30,7 +30,7 @@ export default function MyAccount() {
     const ok = await askConfirmation({
       title: 'Se déconnecter',
       message: 'Vous devrez saisir à nouveau votre identifiant et votre mot de passe.',
-      askConfirmation: 'Se déconnecter',
+      confirmLabel: 'Se déconnecter',
       destructive: true,
     });
     if (ok) await signOut();

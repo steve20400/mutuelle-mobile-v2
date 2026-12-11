@@ -14,7 +14,7 @@ import { NetworkBanner } from '@/src/components/common/NetworkBanner';
 import { AnimatedSplash } from '@/src/components/common/AnimatedSplash';
 import { LockScreen } from '@/src/components/common/LockScreen';
 import { useAppLock } from '@/src/hooks/useAppLock';
-import { primeServerWakeUp } from '@/src/api/client';
+import { loadServerSetting, primeServerWakeUp } from '@/src/api/client';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -32,7 +32,8 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    primeServerWakeUp();
+    // L'adresse choisie à la connexion (ordinateur de démonstration) passe avant le réveil
+    void loadServerSetting().then(primeServerWakeUp);
     initialize()
       .catch(() => undefined)
       .finally(() => {

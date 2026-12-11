@@ -46,7 +46,7 @@ export default function Disbursements() {
     const ok = await askConfirmation({
       title: agreement ? (isSg ? 'Accepter la demande' : 'Payer la sortie') : 'Refuser la demande',
       message,
-      askConfirmation: agreement ? (isSg ? 'Accepter' : 'Payer') : 'Refuser',
+      confirmLabel: agreement ? (isSg ? 'Accepter' : 'Payer') : 'Refuser',
       destructive: !agreement,
     });
     if (ok) (agreement ? accept : reject).mutate(s);

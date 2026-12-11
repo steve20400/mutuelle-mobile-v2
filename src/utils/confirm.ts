@@ -3,7 +3,7 @@ import { Alert, Platform } from 'react-native';
 interface ConfirmOptions {
   title: string;
   message: string;
-  askConfirmation?: string;
+  confirmLabel?: string;
   cancel?: string;
   destructive?: boolean;
 }
@@ -15,7 +15,7 @@ interface ConfirmOptions {
 export function askConfirmation({
   title,
   message,
-  askConfirmation: confirmLabel = 'Confirmer',
+  confirmLabel = 'Confirmer',
   cancel = 'Annuler',
   destructive = false,
 }: ConfirmOptions): Promise<boolean> {

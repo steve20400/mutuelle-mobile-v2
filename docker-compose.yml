@@ -1,20 +1,20 @@
-# Serveur de développement Expo dans Docker (alternative à scripts/installer.sh
+# Serveur de développement Expo dans Docker (alternative à scripts/install.sh
 # quand Node.js n'est pas installé). Valeurs lues dans .env :
 #   EXPO_PORT              port de Metro, identique sur le PC et dans le conteneur
-#   ADRESSE_IP_PC          adresse du PC sur le Wi-Fi, annoncée au téléphone
+#   HOST_IP                adresse du PC sur le Wi-Fi, annoncée au téléphone
 #   EXPO_PUBLIC_API_URLS   serveur(s) utilisé(s) par l'application
 name: mutuelle-mobile
 
 services:
   expo:
     build: .
-    image: mutuelle-mobile-dev:2.3.0
+    image: mutuelle-mobile-dev:2.4.0
     container_name: mutuelle-expo
     ports:
       - "${EXPO_PORT:-8081}:${EXPO_PORT:-8081}"
     environment:
       EXPO_PORT: ${EXPO_PORT:-8081}
-      REACT_NATIVE_PACKAGER_HOSTNAME: ${ADRESSE_IP_PC:-127.0.0.1}
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_IP:-127.0.0.1}
       EXPO_PUBLIC_API_URLS: ${EXPO_PUBLIC_API_URLS}
     # Terminal interactif : le QR code s'affiche avec « docker compose up »
     tty: true

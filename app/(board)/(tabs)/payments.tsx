@@ -31,12 +31,12 @@ export default function Payments() {
         ? {
             title: 'Valider le versement',
             message: `${what} déclaré par ${who}. Confirmez que vous avez bien reçu cette somme : elle sera ajoutée à la caisse.`,
-            askConfirmation: "J'ai reçu la somme",
+            confirmLabel: "J'ai reçu la somme",
           }
         : {
             title: 'Refuser le versement',
             message: `${what} déclaré par ${who}. Le membre verra que sa déclaration a été refusée.`,
-            askConfirmation: 'Refuser',
+            confirmLabel: 'Refuser',
             destructive: true,
           }
     );

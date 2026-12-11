@@ -92,14 +92,60 @@ async function refreshAccessToken(): Promise<string | null> {
 // ─── Adresse du serveur ──────────────────────────────────────────────────────
 // La liste vient de EXPO_PUBLIC_API_URLS (fichiers .env). En production elle ne contient que
 // le serveur en ligne ; en développement, plusieurs ports possibles du back-end local.
+// Une adresse choisie dans l'écran de connexion (par exemple l'ordinateur de démonstration)
+// remplace cette liste tant qu'elle n'est pas effacée.
 let activeUrl = SERVER_URLS[0];
+let customUrl: string | null = null;
 
-/** Adresse du serveur utilisée en ce moment (affichée dans l'écran Compte). */
+/** Adresse du serveur utilisée en ce moment (affichée dans l'écran Compte et à la connexion). */
 export const activeServerUrl = (): string => activeUrl;
 
-/** Interroge chaque adresse de la liste, dans l'ordre, et retient la première qui répond. */
+/** Adresse choisie par l'utilisateur, ou null quand l'application suit ses fichiers .env. */
+export const customServerUrl = (): string | null => customUrl;
+
+const candidateUrls = (): readonly string[] => (customUrl ? [customUrl] : SERVER_URLS);
+
+/** Relit l'adresse choisie lors d'une session précédente ; appelée au démarrage. */
+export async function loadServerSetting(): Promise<void> {
+  customUrl = await storage.read(SECURE_STORE_KEYS.SERVER_URL);
+  if (customUrl) activeUrl = customUrl;
+}
+
+/** « 192.168.1.20:8080/ » -> « http://192.168.1.20:8080 ». */
+export function normalizeServerUrl(input: string): string {
+  const trimmed = input.trim().replace(/\/+$/, '');
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
+}
+
+/** Vrai si un serveur Mutuelle répond à cette adresse (sonde de santé, 8 secondes au plus). */
+export async function checkServer(url: string): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8_000);
+  try {
+    const response = await fetch(`${url}${ROUTES_API.health}`, { signal: controller.signal });
+    return response.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Enregistre l'adresse choisie, ou revient aux adresses des fichiers .env avec null. */
+export async function setCustomServerUrl(url: string | null): Promise<void> {
+  customUrl = url;
+  if (url) {
+    await storage.write(SECURE_STORE_KEYS.SERVER_URL, url);
+    activeUrl = url;
+  } else {
+    await storage.clear(SECURE_STORE_KEYS.SERVER_URL);
+    activeUrl = SERVER_URLS[0];
+  }
+}
+
+/** Interroge chaque adresse candidate, dans l'ordre, et retient la première qui répond. */
 async function probeServers(timeoutMs: number): Promise<boolean> {
-  for (const url of SERVER_URLS) {
+  for (const url of candidateUrls()) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {

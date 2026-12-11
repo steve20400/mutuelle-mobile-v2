@@ -41,8 +41,8 @@ export default function Loans() {
     const what = `${formatCurrency(r.montant)} de ${fullName(r.pret.membre)}`;
     const ok = await askConfirmation(
       agreement
-        ? { title: 'Valider le remboursement', message: `${what}. Confirmez avoir reçu la somme.`, askConfirmation: "J'ai reçu la somme" }
-        : { title: 'Refuser le remboursement', message: `${what}. Le membre verra le refus.`, askConfirmation: 'Refuser', destructive: true }
+        ? { title: 'Valider le remboursement', message: `${what}. Confirmez avoir reçu la somme.`, confirmLabel: "J'ai reçu la somme" }
+        : { title: 'Refuser le remboursement', message: `${what}. Le membre verra le refus.`, confirmLabel: 'Refuser', destructive: true }
     );
     if (ok) (agreement ? approve : reject).mutate(r);
   };
@@ -56,7 +56,7 @@ export default function Loans() {
         `Intérêt sur le reste (${(penaltyRate * 100).toLocaleString('fr-FR')} % de ${formatCurrency(p.montantARembourser)}) : ${formatCurrency(Math.round(Number(p.montantARembourser) * penaltyRate))}\n` +
         `Total ajouté à la dette : ${formatCurrency(penaltyAmount + Math.round(Number(p.montantARembourser) * penaltyRate))}\n` +
         'Attention : chaque confirmation ajoute une nouvelle pénalité.',
-      askConfirmation: 'Appliquer',
+      confirmLabel: 'Appliquer',
       destructive: true,
     });
     if (ok) penalty.mutate(p);
