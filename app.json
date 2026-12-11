@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mutuelle ENSPY",
     "slug": "mutuelle-mobile-enspy",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mutuelleenspy",
@@ -39,7 +39,8 @@
           }
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "./plugins/withCleartextTraffic.js"
     ],
     "experiments": {
       "typedRoutes": false,

@@ -1,7 +1,7 @@
 {
   "name": "mutuelle-enspy-windows",
   "productName": "Mutuelle ENSPY",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Application de la Mutuelle ENSPY pour Windows",
   "author": "Groupe IHM 4GI ENSPY",
   "private": true,

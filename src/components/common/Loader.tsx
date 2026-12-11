@@ -93,9 +93,9 @@ export function SkeletonLine({
   );
 }
 
-export function SkeletonTuile() {
+export function SkeletonTile() {
   return (
-    <View style={styles.skeletonTuile}>
+    <View style={styles.skeletonTile}>
       <SkeletonLine width="65%" height={12} />
       <SkeletonLine width="85%" height={22} />
       <SkeletonLine width="45%" height={10} />
@@ -103,10 +103,10 @@ export function SkeletonTuile() {
   );
 }
 
-export function SkeletonLigne() {
+export function SkeletonListRow() {
   return (
-    <View style={styles.skeletonLigne}>
-      <View style={styles.skeletonLigneHaut}>
+    <View style={styles.skeletonRow}>
+      <View style={styles.skeletonRowTop}>
         <View style={{ flex: 1, gap: 6 }}>
           <SkeletonLine width="70%" height={14} />
           <SkeletonLine width="45%" height={11} />
@@ -117,19 +117,19 @@ export function SkeletonLigne() {
   );
 }
 
-export function SkeletonGroupe({
-  type = 'lignes',
-  nombre = 3,
+export function SkeletonGroup({
+  type = 'rows',
+  count = 3,
 }: {
-  type?: 'tuiles' | 'lignes';
-  nombre?: number;
+  type?: 'tiles' | 'rows';
+  count?: number;
 }) {
-  const items = Array.from({ length: nombre });
-  if (type === 'tuiles') {
+  const items = Array.from({ length: count });
+  if (type === 'tiles') {
     return (
-      <View style={styles.skeletonGrille}>
+      <View style={styles.skeletonGrid}>
         {items.map((_, i) => (
-          <SkeletonTuile key={i} />
+          <SkeletonTile key={i} />
         ))}
       </View>
     );
@@ -137,7 +137,7 @@ export function SkeletonGroupe({
   return (
     <View style={{ gap: 10 }}>
       {items.map((_, i) => (
-        <SkeletonLigne key={i} />
+        <SkeletonListRow key={i} />
       ))}
     </View>
   );
@@ -183,12 +183,12 @@ const styles = StyleSheet.create({
   skeleton: {
     backgroundColor: COLORS.gray[200],
   },
-  skeletonGrille: {
+  skeletonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
   },
-  skeletonTuile: {
+  skeletonTile: {
     flexGrow: 1,
     flexBasis: '45%',
     backgroundColor: COLORS.white,
@@ -198,14 +198,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.gray[100],
   },
-  skeletonLigne: {
+  skeletonRow: {
     backgroundColor: COLORS.white,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
     borderColor: COLORS.gray[100],
   },
-  skeletonLigneHaut: {
+  skeletonRowTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

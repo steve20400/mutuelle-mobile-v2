@@ -37,7 +37,7 @@ export function AnimatedSplash({ onDone }: Props) {
   return (
     <Animated.View style={[styles.container, { opacity }]}>
       <Animated.View style={[styles.content, { transform: [{ scale }] }]}>
-        <Logo taille={88} variante="blanc" />
+        <Logo size={88} variant="white" />
 
         {/* Nom */}
         <Text style={styles.appName}>Mutuelle</Text>

@@ -1,0 +1,78 @@
+name: Verifier l'application
+
+# A chaque poussee : types TypeScript, regles ESLint et assemblage complet du bundle
+# JavaScript Android (quelques minutes), sans construire l'APK.
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore:
+      - "**.md"
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installation complete (scripts/install.sh, comme sur un poste neuf)
+        run: ./scripts/install.sh --no-start
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Verifier les types
+        run: npx tsc --noEmit
+
+      - name: Verifier les regles ESLint
+        run: npx expo lint
+
+      - name: Assembler le bundle Android
+        run: npx expo export --platform android --output-dir dist
+
+      - name: Adresse du serveur reprise de .env.production
+        run: |
+          adresse=$(grep -E '^EXPO_PUBLIC_API_URLS=' .env.production | cut -d= -f2-)
+          if grep -rqF "$adresse" dist/; then
+            echo "Adresse du serveur presente dans le bundle : $adresse"
+          else
+            echo "::error::l'adresse de .env.production n'a pas ete recopiee dans le bundle"
+            exit 1
+          fi
+
+  # Serveur de developpement Expo dans Docker (install.sh --docker), sans Node.js sur la machine
+  docker-environment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'image et demarrer Metro
+        run: |
+          cp .env.example .env
+          docker compose build
+          docker compose up -d
+          for i in $(seq 1 60); do
+            etat=$(curl -s --max-time 3 http://localhost:8081/status || true)
+            if [ "$etat" = "packager-status:running" ]; then
+              echo "Metro repond dans le conteneur apres $((i * 3)) s"
+              echo "## Environnement Docker : Metro demarre ($((i * 3)) s)" >> "$GITHUB_STEP_SUMMARY"
+              docker compose down
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose logs --tail 40
+          echo "::error::Metro n'a pas repondu dans le conteneur"
+          exit 1

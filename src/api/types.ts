@@ -3,15 +3,15 @@
  * Les montants (BigDecimal) arrivent en nombres, les dates (LocalDateTime) en chaînes ISO sans fuseau.
  */
 
-export type IntitulePoste =
+export type PositionTitle =
   | 'SECRETAIRE_GENERAL'
   | 'TRESORIER'
   | 'PRESIDENT'
   | 'COMMISSAIRE_AUX_COMPTES';
 
-export type Role = 'MEMBRE' | IntitulePoste;
+export type Role = 'MEMBRE' | PositionTitle;
 
-export interface Membre {
+export interface Member {
   id: string;
   nom: string;
   prenom: string | null;
@@ -33,18 +33,18 @@ export interface Membre {
   dateDerniereConnexion: string | null;
 }
 
-export interface Poste {
+export interface Position {
   id: string;
-  intitule: IntitulePoste;
+  intitule: PositionTitle;
   description: string | null;
   login: string;
   dateCreation: string | null;
   dateDerniereConnexion: string | null;
   /** Membre qui occupe le poste. */
-  membre: Membre;
+  membre: Member;
 }
 
-export interface Exercice {
+export interface FiscalYear {
   id: string;
   dateOuverture: string;
   dateFermeture: string | null;
@@ -54,8 +54,8 @@ export interface Exercice {
   partSolidarite: number | null;
 }
 
-export interface ExerciceCreation {
-  exercice: Exercice;
+export interface FiscalYearOpening {
+  exercice: FiscalYear;
   partSolidarite: number;
   partInscription: number;
   montantRenflouementInscription: number;
@@ -63,7 +63,7 @@ export interface ExerciceCreation {
   nbMembresActifs: number;
 }
 
-export interface ParametresGeneraux {
+export interface GeneralSettings {
   id: string;
   montantInscription: number;
   mensualiteRenflouement: number;
@@ -82,26 +82,26 @@ export interface ParametresGeneraux {
   montantRenflouementInscription?: number;
 }
 
-export interface ParametresAide {
+export interface AidSetting {
   id: string;
   typeAide: string;
   montant: number;
 }
 
-export type RaisonVersement = 'inscription' | 'epargne' | 'solidarite' | 'remboursement';
-export type StatutVersement = 'en_attente' | 'accepte' | 'refuse';
+export type PaymentReason = 'inscription' | 'epargne' | 'solidarite' | 'remboursement';
+export type PaymentStatus = 'en_attente' | 'accepte' | 'refuse';
 
-export interface Versement {
+export interface Payment {
   id: string;
   montant: number;
   dateVersement: string;
-  membre: Membre;
-  raison: RaisonVersement;
-  statut: StatutVersement;
+  membre: Member;
+  raison: PaymentReason;
+  statut: PaymentStatus;
   description: string | null;
 }
 
-export type StatutSortie =
+export type DisbursementStatus =
   | 'en_attente_secretaire_general'
   | 'en_attente_tresorier'
   | 'accepte_par_sg_refuse_par_tr'
@@ -110,21 +110,21 @@ export type StatutSortie =
   | 'refuse_par_sg_refuse_par_tr'
   | 'recue_par_membre';
 
-export interface Sortie {
+export interface Disbursement {
   id: string;
   montant: number;
   dateSortie: string;
-  membre: Membre;
+  membre: Member;
   /** « pret », « retrait » ou « aide_<type> ». */
   raison: string;
-  statut: StatutSortie;
+  statut: DisbursementStatus;
 }
 
-export interface Pret {
+export interface Loan {
   id: string;
   montant: number;
   datePret: string;
-  membre: Membre;
+  membre: Member;
   raison: string | null;
   montantARembourser: number;
   dateEcheance: string;
@@ -134,23 +134,23 @@ export interface Pret {
   listeCreatiers?: Record<string, number>;
 }
 
-export type StatutRemboursement = 'en_attente_tr' | 'valide_tr' | 'refuse_tr';
+export type RepaymentStatus = 'en_attente_tr' | 'valide_tr' | 'refuse_tr';
 
-export interface Remboursement {
+export interface Repayment {
   id: string;
   dateRemboursement: string;
-  pret: Pret;
+  pret: Loan;
   montant: number;
-  statut: StatutRemboursement;
+  statut: RepaymentStatus;
 }
 
-export interface SoldeTotal {
+export interface TotalBalance {
   epargne: number;
   interet: number;
   soldeTotal: number;
 }
 
-export interface Eligibilite {
+export interface Eligibility {
   eligible: boolean;
   message: string;
   montantMaximum?: number | null;
@@ -158,7 +158,7 @@ export interface Eligibilite {
 }
 
 /** Enveloppe des réponses de connexion et de certaines actions. */
-export interface ReponseConnexion<T> {
+export interface LoginResponse<T> {
   success: boolean;
   message: string;
   data: T;
@@ -166,7 +166,7 @@ export interface ReponseConnexion<T> {
   refreshToken?: string;
 }
 
-export interface NouveauMembre {
+export interface NewMember {
   nom: string;
   prenom: string;
   couriel: string;

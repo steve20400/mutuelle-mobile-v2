@@ -23,8 +23,8 @@ export function useAppLock() {
     function handleStateChange(nextState: AppStateStatus) {
       // Sans code PIN enregistré (connexion pas encore terminée), le verrou serait sans issue.
       if (nextState === 'background') {
-        void hasPIN().then((existe) => {
-          if (existe) lock();
+        void hasPIN().then((found) => {
+          if (found) lock();
         });
       }
     }

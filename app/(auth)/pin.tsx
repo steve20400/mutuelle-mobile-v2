@@ -12,8 +12,8 @@ import { COLORS, PIN_LENGTH } from '@/src/constants';
 import { Logo } from '@/src/components/common/Logo';
 import { savePIN, verifyPIN, hasPIN } from '@/src/hooks/usePIN';
 import { useForgotPIN } from '@/src/hooks/useAuth';
-import { destinationApresConnexion, useAuthStore } from '@/src/store/authStore';
-import { confirmer } from '@/src/utils/confirmer';
+import { homeRouteFor, useAuthStore } from '@/src/store/authStore';
+import { askConfirmation } from '@/src/utils/confirm';
 import { ROUTES } from '@/src/navigation/routes';
 
 type Mode = 'loading' | 'create' | 'confirm' | 'verify';
@@ -24,7 +24,7 @@ export default function PinScreen() {
   const router = useRouter();
   const forgotPIN = useForgotPIN();
   const session = useAuthStore((s) => s.session);
-  const entrer = () => router.replace(destinationApresConnexion(session) as never);
+  const enter = () => router.replace(homeRouteFor(session) as never);
 
   const [mode, setMode] = useState<Mode>('loading');
   const [pin, setPin] = useState('');
@@ -77,7 +77,7 @@ export default function PinScreen() {
     if (mode === 'confirm') {
       if (newPin === pinToConfirm) {
         await savePIN(newPin);
-        entrer();
+        enter();
       } else {
         setError('Les deux codes ne correspondent pas. Recommencez.');
         setPin('');
@@ -90,7 +90,7 @@ export default function PinScreen() {
     if (mode === 'verify') {
       const ok = await verifyPIN(newPin);
       if (ok) {
-        entrer();
+        enter();
       } else {
         setError('Code PIN incorrect. Réessayez.');
         setPin('');
@@ -99,15 +99,15 @@ export default function PinScreen() {
   };
 
   const handleForgot = async () => {
-    const ok = await confirmer({
-      titre: 'Code PIN oublié',
+    const ok = await askConfirmation({
+      title: 'Code PIN oublié',
       message: 'Vous allez être déconnecté et devrez vous reconnecter pour créer un nouveau code PIN.',
-      destructif: true,
+      destructive: true,
     });
     if (ok) await forgotPIN();
   };
 
-  if (!session) return <Redirect href={ROUTES.auth.connexion} />;
+  if (!session) return <Redirect href={ROUTES.auth.signIn} />;
 
   if (mode === 'loading') {
     return (
@@ -121,7 +121,7 @@ export default function PinScreen() {
     <View style={styles.screen}>
     <View style={styles.container}>
       <View style={styles.header}>
-        <Logo taille={64} />
+        <Logo size={64} />
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
       </View>

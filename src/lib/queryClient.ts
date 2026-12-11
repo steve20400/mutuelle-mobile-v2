@@ -46,7 +46,7 @@ export function createQueryClient(): QueryClient {
     }),
     mutationCache: new MutationCache({
       // Une action qui affiche déjà son erreur dans l'écran (meta.erreurLocale) n'a pas de toast en plus.
-      onError: (error, _variables, _contexte, mutation) => {
+      onError: (error, _variables, _context, mutation) => {
         if (mutation.meta?.erreurLocale) return;
         handleError(error);
       },

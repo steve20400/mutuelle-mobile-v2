@@ -1,16 +1,16 @@
 {
   "name": "mutuelle-mobile",
   "main": "expo-router/entry",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test src/utils/solidarite.test.mjs",
+    "test": "node --test src/utils/solidarity.test.mjs",
     "typecheck": "tsc --noEmit",
-    "installer": "bash scripts/installer.sh"
+    "setup": "bash scripts/install.sh"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

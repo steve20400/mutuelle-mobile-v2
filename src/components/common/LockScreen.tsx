@@ -14,7 +14,7 @@ import { Logo } from '@/src/components/common/Logo';
 import { verifyPIN } from '@/src/hooks/usePIN';
 import { useAuthStore } from '@/src/store/authStore';
 import { useForgotPIN } from '@/src/hooks/useAuth';
-import { confirmer } from '@/src/utils/confirmer';
+import { askConfirmation } from '@/src/utils/confirm';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
 
@@ -62,10 +62,10 @@ export function LockScreen({ visible }: LockScreenProps) {
   };
 
   const handleForgot = async () => {
-    const ok = await confirmer({
-      titre: 'Code PIN oublié',
+    const ok = await askConfirmation({
+      title: 'Code PIN oublié',
       message: 'Vous allez être déconnecté et devrez vous reconnecter pour créer un nouveau code PIN.',
-      destructif: true,
+      destructive: true,
     });
     if (ok) await forgotPIN();
   };
@@ -83,7 +83,7 @@ export function LockScreen({ visible }: LockScreenProps) {
       <View style={styles.container}>
         {/* Logo */}
         <View style={styles.header}>
-          <Logo taille={64} />
+          <Logo size={64} />
           <Text style={styles.title}>Application verrouillée</Text>
           <Text style={styles.subtitle}>Entrez votre code PIN pour continuer</Text>
         </View>

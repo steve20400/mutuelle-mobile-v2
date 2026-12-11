@@ -14,30 +14,31 @@ import { NetworkBanner } from '@/src/components/common/NetworkBanner';
 import { AnimatedSplash } from '@/src/components/common/AnimatedSplash';
 import { LockScreen } from '@/src/components/common/LockScreen';
 import { useAppLock } from '@/src/hooks/useAppLock';
-import { amorcerReveil } from '@/src/api/client';
+import { loadServerSetting, primeServerWakeUp } from '@/src/api/client';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
   useAppLock();
   const initialize = useAuthStore((s) => s.initialize);
-  const verrouille = useAuthStore((s) => s.isLocked && s.isAuthenticated);
-  const [pret, setPret] = useState(false);
-  const [splashTermine, setSplashTermine] = useState(false);
+  const locked = useAuthStore((s) => s.isLocked && s.isAuthenticated);
+  const [loan, setReady] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
 
   // Retour au premier plan : les données périmées sont relues (validation faite entre-temps par le bureau).
   useEffect(() => {
-    const abonnement = AppState.addEventListener('change', (etat) => focusManager.setFocused(etat === 'active'));
-    return () => abonnement.remove();
+    const appStateSubscription = AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+    return () => appStateSubscription.remove();
   }, []);
 
   useEffect(() => {
-    amorcerReveil();
+    // L'adresse choisie à la connexion (ordinateur de démonstration) passe avant le réveil
+    void loadServerSetting().then(primeServerWakeUp);
     initialize()
       .catch(() => undefined)
       .finally(() => {
         void SplashScreen.hideAsync().catch(() => undefined);
-        setPret(true);
+        setReady(true);
       });
   }, [initialize]);
 
@@ -49,14 +50,14 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
             <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(membre)" />
-            <Stack.Screen name="(bureau)" />
-            <Stack.Screen name="compte" options={{ presentation: 'card' }} />
+            <Stack.Screen name="(member)" />
+            <Stack.Screen name="(board)" />
+            <Stack.Screen name="account" options={{ presentation: 'card' }} />
           </Stack>
-          <LockScreen visible={verrouille} />
+          <LockScreen visible={locked} />
           <ToastProvider />
           <GlobalLoader />
-          {pret && !splashTermine && <AnimatedSplash onDone={() => setSplashTermine(true)} />}
+          {loan && !splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
           <NetworkBanner />
         </QueryClientProvider>
       </SafeAreaProvider>
