@@ -1,8 +1,8 @@
-ENSPY Mutual Aid — Mobile Application (v2)
+#ENSPY Mutual Aid — Mobile Application (v2)
 
 Expo / React Native mobile application for the Mutual Aid Association, connected to the "mutuelle-back-v2" backend (Spring Boot, French routes under "/api"). Version "2.0.0" is a complete redesign: the previous application ("v1.0.0") used a different backend with a different data model (sessions, reports), and none of its routes were compatible.
 
-One-command installation
+##One-command installation
 
 ./scripts/install.sh              # Linux, macOS (Node.js 20.19 or later)
 scripts\install.bat                # Windows (double-click supported)
