@@ -1,4 +1,4 @@
-ENSPY Mutual Aid — Mobile Application (v2)
+#ENSPY Mutual Aid — Mobile Application (v2)
 
 Expo / React Native mobile application for the ENSPY Mutual Aid Association, connected to the "mutuelle-back-v2" backend (Spring Boot, French API routes under "/api").
 
