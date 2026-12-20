@@ -10,6 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, Button, Card, Input } from '@/src/components/ui';
@@ -35,7 +36,10 @@ interface PageProps {
 }
 
 export function Page({ title, subtitle, children, goBack = false, refresh }: PageProps) {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
+  // Hors des onglets, rien ne sépare la fin de la page des boutons d'Android (affichage bord à bord) :
+  // on ajoute leur hauteur au retrait du bas. Dans les onglets, la barre d'onglets s'en charge.
+  const inTabs = React.useContext(BottomTabBarHeightContext) !== undefined;
   const router = useRouter();
   const member = useAuthStore((s) => s.session?.member);
   const [inProgress, setInProgress] = useState(false);
@@ -106,7 +110,7 @@ export function Page({ title, subtitle, children, goBack = false, refresh }: Pag
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
-        contentContainerStyle={styles.contentArea}
+        contentContainerStyle={[styles.contentArea, !inTabs && { paddingBottom: 40 + bottom }]}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh ? (

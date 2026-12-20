@@ -1,6 +1,6 @@
 import React from 'react';
 import { Redirect, Tabs } from 'expo-router';
-import { TabIcon, TAB_BAR_OPTIONS, type TabIconName } from '@/src/components/common/TabIcon';
+import { TabIcon, useTabBarOptions, type TabIconName } from '@/src/components/common/TabIcon';
 import { useAuthStore } from '@/src/store/authStore';
 import { ROUTES } from '@/src/navigation/routes';
 
@@ -13,6 +13,7 @@ const TABS: { name: string; title: string; glyph: TabIconName }[] = [
 
 export default function MemberTabs() {
   const member = useAuthStore((s) => s.session?.member);
+  const tabBarOptions = useTabBarOptions();
 
   // Tant que le compte n'est pas activé et l'inscription réglée, le membre reste dans le parcours d'accueil.
   if (member && !member.compteVerifie) return <Redirect href={ROUTES.member.activation} />;
@@ -20,7 +21,7 @@ export default function MemberTabs() {
 
   return (
     <Tabs
-      screenOptions={TAB_BAR_OPTIONS}
+      screenOptions={tabBarOptions}
     >
       {TABS.map((o) => (
         <Tabs.Screen
