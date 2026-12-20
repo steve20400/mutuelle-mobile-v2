@@ -10,6 +10,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
+import { floatingTabBarClearance } from '@/src/components/common/TabBar';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, Button, Card, Input } from '@/src/components/ui';
@@ -35,7 +37,10 @@ interface PageProps {
 }
 
 export function Page({ title, subtitle, children, goBack = false, refresh }: PageProps) {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
+  // L'application s'affiche bord à bord : la fin de la page doit dépasser la barre flottante
+  // (dans les onglets) ou les boutons d'Android (hors onglets), sinon le dernier bouton est caché.
+  const inTabs = React.useContext(BottomTabBarHeightContext) !== undefined;
   const router = useRouter();
   const member = useAuthStore((s) => s.session?.member);
   const [inProgress, setInProgress] = useState(false);
@@ -107,7 +112,10 @@ export function Page({ title, subtitle, children, goBack = false, refresh }: Pag
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
-        contentContainerStyle={styles.contentArea}
+        contentContainerStyle={[
+          styles.contentArea,
+          { paddingBottom: inTabs ? floatingTabBarClearance(bottom) : 40 + bottom },
+        ]}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh ? (
