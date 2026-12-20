@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Input } from '@/src/components/ui';
 import { Callout, Segments } from '@/src/components/kit';
 import { Logo } from '@/src/components/common/Logo';
@@ -33,6 +34,7 @@ const TEXTS: Record<AccountType, { field: string; example: string; hint: string 
 
 export default function LoginScreen() {
   const signIn = useSignIn();
+  const { bottom } = useSafeAreaInsets();
   const [type, setType] = useState<AccountType>('member');
   const [login, setLogin] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -84,7 +86,10 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingBottom: 24 + bottom }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.header}>
           <Logo size={keyboardOpen ? 44 : 76} />
           <Text style={styles.appName}>{APP_NAME}</Text>

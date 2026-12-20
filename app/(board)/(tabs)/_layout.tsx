@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { TabIcon, TAB_BAR_OPTIONS, type TabIconName } from '@/src/components/common/TabIcon';
+import { TabIcon, useTabBarOptions, type TabIconName } from '@/src/components/common/TabIcon';
 import { usePositionTitle } from '@/src/store/authStore';
 import type { PositionTitle } from '@/src/api/types';
 
@@ -23,10 +23,11 @@ const TABS: { name: string; title: string; glyph: TabIconName; roles: PositionTi
 
 export default function BoardTabs() {
   const positionTitle = usePositionTitle();
+  const tabBarOptions = useTabBarOptions();
 
   return (
     <Tabs
-      screenOptions={TAB_BAR_OPTIONS}
+      screenOptions={tabBarOptions}
     >
       {TABS.map((o) => (
         <Tabs.Screen
