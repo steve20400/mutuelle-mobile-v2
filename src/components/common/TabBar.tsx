@@ -11,6 +11,23 @@ export type TabIconName = React.ComponentProps<typeof Feather>['name'];
  * Barre d'onglets flottante (maquette ENSPY) : une pastille posée au-dessus du contenu, onglet actif
  * sur fond orange pâle. Elle disparaît quand le clavier est ouvert pour ne jamais couvrir un champ.
  */
+/** Hauteur de la barre flottante. */
+const FLOATING_TAB_BAR_HEIGHT = 66;
+
+/**
+ * Distance entre le bas de l'écran et la barre flottante : la barre reste au-dessus des boutons
+ * d'Android (retour, accueil, applications récentes), sous lesquels l'application dessine aussi
+ * puisqu'elle s'affiche bord à bord.
+ */
+export function floatingTabBarOffset(bottomInset: number) {
+  return Math.max(bottomInset, 10) + 6;
+}
+
+/** Espace à laisser en fin de page pour que le dernier élément ne passe pas sous la barre. */
+export function floatingTabBarClearance(bottomInset: number) {
+  return floatingTabBarOffset(bottomInset) + FLOATING_TAB_BAR_HEIGHT + 24;
+}
+
 export function TabBar({
   state,
   descriptors,
@@ -33,7 +50,7 @@ export function TabBar({
   if (keyboard) return null;
 
   return (
-    <View pointerEvents="box-none" style={[styles.container, { bottom: Math.max(bottom, 10) + 6 }]}>
+    <View pointerEvents="box-none" style={[styles.container, { bottom: floatingTabBarOffset(bottom) }]}>
       <View style={styles.bar} accessibilityRole="tablist">
         {state.routes
           .filter((route) => visible.includes(route.name))
@@ -70,7 +87,7 @@ export function TabBar({
 const styles = StyleSheet.create({
   container: { position: 'absolute', left: 16, right: 16 },
   bar: {
-    height: 66,
+    height: FLOATING_TAB_BAR_HEIGHT,
     borderRadius: 33,
     backgroundColor: 'rgba(255,255,255,0.97)',
     flexDirection: 'row',
