@@ -1,0 +1,32 @@
+# Tâches côté application — ce qu'il reste à brancher
+
+Le back-end est traité tâche par tâche, dans l'ordre des fiches du document
+**« Mutuelle ENSPY — tâches après évaluation »** (18 fiches, T0 à T17). Chaque fois
+qu'une tâche est terminée côté serveur et qu'elle demande un travail dans
+l'application, une fiche est déposée ici.
+
+**Comment s'en servir.** On vous confie une tâche : ouvrez son fichier et suivez-le.
+Il contient tout ce dont vous avez besoin — les routes, le format exact des
+réponses, les codes d'erreur, les fichiers à modifier, comment essayer sans accès
+au serveur, et à quoi on reconnaît que c'est fini. **Vous n'avez pas besoin
+d'accéder au dépôt du back-end** : s'il manque quelque chose, c'est un défaut de
+la fiche, dites-le plutôt que de deviner.
+
+| Fiche | Sujet | Côté serveur | Travail dans l'application |
+|---|---|---|---|
+| [T0](T0-socle-securite.md) | Jetons obligatoires, contrôle de propriété, verrous, erreurs normalisées | fait (back-end 1.5.0) | à faire |
+
+## Règles communes à toutes les fiches
+
+1. **Une branche par tâche**, nommée dans la fiche. On part de `main` à jour.
+2. **Les identifiants en anglais** pour tout ce que nous écrivons : variables,
+   fonctions, fichiers, clés. Restent en français les routes, les champs JSON du
+   serveur et les textes affichés à l'utilisateur.
+3. **Aucune adresse de serveur dans le code** : elles vivent dans les fichiers `.env`
+   (`EXPO_PUBLIC_API_URLS`).
+4. **Pas de mot de passe ni d'adresse courriel d'un camarade dans le dépôt** : il est
+   public.
+5. **Les compilations tournent sur GitHub Actions**, pas sur votre machine : poussez
+   votre branche et lisez les annotations du workflow `verifier.yml`.
+6. Une fonctionnalité n'est finie que lorsqu'elle marche sur **Android et sur la
+   version Windows** (export web dans Electron).
