@@ -6,6 +6,7 @@ import { Button, Card, Input } from '@/src/components/ui';
 import { AmountField, Page, Callout, QueryStatus, InfoRow, Section, Segments, Empty } from '@/src/components/kit';
 import { api } from '@/src/api/services';
 import { isApiError } from '@/src/api/client';
+import { ERROR_CODE } from '@/src/api/errorCodes';
 import type { FiscalYearOpening, AidSetting, GeneralSettings } from '@/src/api/types';
 import { COLORS } from '@/src/constants';
 import { useAction, useAids, useCurrentFiscalYear, useFiscalYears, useSettings } from '@/src/hooks/useData';
@@ -61,7 +62,7 @@ function FiscalYear() {
     open.mutate(false, {
       onSuccess: setResult,
       onError: async (error) => {
-        if (!isApiError(error) || !error.message.includes('non rembours')) return;
+        if (!isApiError(error) || error.code !== ERROR_CODE.fiscalYearHasActiveLoans) return;
         const force = await askConfirmation({
           title: 'Emprunts non remboursés',
           message: `${error.message}\n\nOuvrir quand même ? Les emprunts en cours seront reportés sur le nouvel exercice.`,

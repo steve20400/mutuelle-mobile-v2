@@ -3,22 +3,25 @@ import { SERVER_URLS } from '@/src/config/environment';
 import { ROUTES_API } from './routes';
 import { storage } from '@/src/lib/storage';
 import { useNetworkStore } from '@/src/store/networkStore';
+import { ERROR_CODE } from './errorCodes';
+import { ApiError, toApiError } from './problemDetail';
 
-/** Erreur renvoyée par toutes les fonctions d'accès au back-end. */
-export class ApiError extends Error {
-  readonly status: number;
-  readonly code: string;
-
-  constructor(status: number, code: string, message: string) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.code = code;
-  }
-}
+export { ApiError } from './problemDetail';
 
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
+}
+
+/**
+ * Vrai quand quelqu'un d'autre a traité l'opération en premier : deux membres du bureau
+ * ont validé la même demande, ou elle avait déjà changé d'état. Ce n'est pas une faute de
+ * l'utilisateur — l'écran recharge sa liste au lieu d'afficher une erreur alarmante.
+ */
+export function isAlreadyProcessed(error: unknown): boolean {
+  return (
+    isApiError(error) &&
+    (error.code === ERROR_CODE.alreadyProcessed || error.code === ERROR_CODE.invalidStatus)
+  );
 }
 
 /** Message à montrer à l'utilisateur, quelle que soit la forme de l'erreur. */
@@ -188,32 +191,6 @@ export function primeServerWakeUp(): void {
   probeServers(REQUEST_TIMEOUT_MS).catch(() => undefined);
 }
 
-// ─── Messages par défaut ─────────────────────────────────────────────────────
-function defaultMessage(status: number): string {
-  if (status === 400) return 'Données refusées par le serveur. Vérifiez les champs saisis.';
-  if (status === 401) return 'Session expirée, veuillez vous reconnecter.';
-  if (status === 403) return "Votre rôle ne permet pas d'effectuer cette action.";
-  if (status === 404) return 'Élément introuvable. Il a peut-être été supprimé.';
-  if (status === 409) return 'Cette opération entre en conflit avec une autre, réessayez.';
-  if (status >= 500) return 'Le serveur a rencontré une erreur. Réessayez dans un instant.';
-  return 'Une erreur est survenue.';
-}
-
-/** Le back-end renvoie ses erreurs sous plusieurs formes : objet JSON avec message, texte brut ou rien. */
-function extractMessage(responseData: unknown, status: number): string {
-  if (typeof responseData === 'string' && responseData.trim() && responseData.trim().length < 400) {
-    return responseData.trim();
-  }
-  if (responseData && typeof responseData === 'object') {
-    const obj = responseData as Record<string, unknown>;
-    for (const itemKey of ['message', 'detail']) {
-      const value = obj[itemKey];
-      if (typeof value === 'string' && value.trim()) return value.trim();
-    }
-  }
-  return defaultMessage(status);
-}
-
 // ─── Requête ─────────────────────────────────────────────────────────────────
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', payload, skipRefresh = false } = options;
@@ -265,12 +242,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   if (!response.ok) {
-    throw new ApiError(response.status, `HTTP_${response.status}`, extractMessage(responseData, response.status));
+    throw toApiError(responseData, response.status);
   }
 
-  // Certaines réponses 200 portent un échec métier : { success: false, message } ou { eligible: false, message }
+  // Filet pour un serveur antérieur à la tâche T0, que l'APK déjà installée peut encore
+  // appeler : il répondait 200 avec { success: false, message } pour signaler un échec.
   if (responseData && typeof responseData === 'object' && (responseData as { success?: unknown }).success === false) {
-    throw new ApiError(response.status, 'ECHEC_METIER', extractMessage(responseData, 400));
+    throw toApiError(responseData, 400);
   }
 
   return (response.status === 204 ? null : responseData) as T;

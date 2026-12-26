@@ -5,6 +5,10 @@ Le back-end est traité tâche par tâche, dans l'ordre des fiches du document
 qu'une tâche est terminée côté serveur et qu'elle demande un travail dans
 l'application, une fiche est déposée ici.
 
+La fiche T0 fait exception : sa partie application a été faite en même temps que le serveur,
+parce que tout le reste en dépend. Elle reste à lire comme **référence du contrat des erreurs**,
+sur lequel les fiches suivantes s'appuient.
+
 **Comment s'en servir.** On vous confie une tâche : ouvrez son fichier et suivez-le.
 Il contient tout ce dont vous avez besoin — les routes, le format exact des
 réponses, les codes d'erreur, les fichiers à modifier, comment essayer sans accès
@@ -14,7 +18,7 @@ la fiche, dites-le plutôt que de deviner.
 
 | Fiche | Sujet | Côté serveur | Travail dans l'application |
 |---|---|---|---|
-| [T0](T0-socle-securite.md) | Jetons obligatoires, contrôle de propriété, verrous, erreurs normalisées | fait (back-end 1.5.0) | à faire |
+| [T0](T0-socle-securite.md) | Jetons obligatoires, contrôle de propriété, verrous, erreurs normalisées | fait (back-end 1.5.0) | fait (mobile 2.5.0) — reste le parcours sur téléphone |
 
 ## Règles communes à toutes les fiches
 

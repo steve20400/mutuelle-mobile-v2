@@ -1,15 +1,6 @@
 import { QueryClient, QueryCache, MutationCache } from '@tanstack/react-query';
 import { useToastStore } from '@/src/store/toastStore';
-import type { ApiError } from '@/src/api/client';
-
-function isApiError(error: unknown): error is ApiError {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'status' in error &&
-    'message' in error
-  );
-}
+import { isAlreadyProcessed, isApiError } from '@/src/api/client';
 
 // ─── De-duplication ───────────────────────────────────────────────────────────
 // Évite d'afficher 10 toasts identiques quand 10 requêtes parallèles échouent.
@@ -23,6 +14,15 @@ function showError(message: string) {
   _lastMsg = message;
   _lastTime = now;
   useToastStore.getState().show({ type: 'error', message, duration: 5000 });
+}
+
+/** Message neutre : l'opération a abouti, simplement pas par cet utilisateur-ci. */
+function showAlreadyProcessed() {
+  useToastStore.getState().show({
+    type: 'info',
+    message: "Cette opération vient d'être traitée. La liste est à jour.",
+    duration: 4000,
+  });
 }
 
 function handleError(error: unknown) {
@@ -40,14 +40,25 @@ function handleError(error: unknown) {
 // ─── QueryClient ──────────────────────────────────────────────────────────────
 
 export function createQueryClient(): QueryClient {
-  return new QueryClient({
+  const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: handleError,
     }),
     mutationCache: new MutationCache({
-      // Une action qui affiche déjà son erreur dans l'écran (meta.erreurLocale) n'a pas de toast en plus.
       onError: (error, _variables, _context, mutation) => {
-        if (mutation.meta?.erreurLocale) return;
+        // Quelqu'un d'autre a validé la même demande, ou elle avait déjà changé d'état
+        // (tâche T0) : ce qui est affiché est périmé, pas faux. On recharge et on le dit
+        // sans alarmer, même si l'écran affiche d'ordinaire ses erreurs lui-même.
+        if (isAlreadyProcessed(error)) {
+          void client.invalidateQueries();
+          showAlreadyProcessed();
+          return;
+        }
+        // Une action qui affiche déjà son erreur dans l'écran n'a pas de message en plus.
+        // La clé est bien « localError » : c'est celle qu'écrit useAction (src/hooks/useData.ts).
+        // Elle était restée « erreurLocale » depuis le passage des identifiants à l'anglais,
+        // si bien que ces écrans affichaient leur erreur deux fois.
+        if (mutation.meta?.localError) return;
         handleError(error);
       },
     }),
@@ -68,6 +79,7 @@ export function createQueryClient(): QueryClient {
       },
     },
   });
+  return client;
 }
 
 export const queryClient = createQueryClient();
