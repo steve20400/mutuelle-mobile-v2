@@ -22,6 +22,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T1](T1-messages-et-langage.md) | Un seul fichier pour tous les textes, et un langage sans jargon | fait (back-end 1.6.0) | **à faire** |
 | [T2](T2-version-anglaise.md) | Application bilingue français / anglais | fait (back-end 1.7.0) | **à faire, après T1** |
 | [T3](T3-themes.md) | Thème ENSPY adouci et choix de l'apparence | *rien à faire* | **à faire** (indépendante) |
+| [T4](T4-code-secret.md) | Le code secret appartient au compte, pas au téléphone | fait (back-end 1.8.0) | **à faire** |
 
 ## Règles communes à toutes les fiches
 
