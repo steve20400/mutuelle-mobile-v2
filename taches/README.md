@@ -23,6 +23,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T2](T2-version-anglaise.md) | Application bilingue français / anglais | fait (back-end 1.7.0) | **à faire, après T1** |
 | [T3](T3-themes.md) | Thème ENSPY adouci et choix de l'apparence | *rien à faire* | **à faire** (indépendante) |
 | [T4](T4-code-secret.md) | Le code secret appartient au compte, pas au téléphone | fait (back-end 1.8.0) | **à faire** |
+| [T5](T5-soldes-et-code-avant-operation.md) | Soldes masqués et code secret avant chaque opération d'argent | fait (back-end 1.9.0, réglage désactivé) | **à faire, après T4** |
 
 ## Règles communes à toutes les fiches
 
