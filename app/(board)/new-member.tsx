@@ -4,7 +4,8 @@ import { Redirect, useRouter } from 'expo-router';
 import { Button, Card, Input } from '@/src/components/ui';
 import { Page, Callout, InfoRow, Section } from '@/src/components/kit';
 import { api } from '@/src/api/services';
-import { describeError } from '@/src/api/client';
+import { describeError, isApiError } from '@/src/api/client';
+import { ERROR_CODE } from '@/src/api/errorCodes';
 import type { Member, NewMember } from '@/src/api/types';
 import { COLORS, TEMPORARY_PASSWORD } from '@/src/constants';
 import { useAction } from '@/src/hooks/useData';
@@ -14,6 +15,24 @@ import { ROUTES, memberProfile } from '@/src/navigation/routes';
 
 const EMPTY: NewMember = { nom: '', prenom: '', couriel: '', telephone: '', inscriptionPayee: false };
 const PHONE_PATTERN = /^(?:\+?237)?[26]\d{8}$/;
+/** Champs du formulaire qu'un refus du serveur peut désigner. */
+const TEXT_FIELDS = ['nom', 'prenom', 'couriel', 'telephone'] as const;
+
+/**
+ * Traduit un refus du serveur en messages placés sous les champs concernés (tâche T0) :
+ * VALIDATION_FAILED porte le détail champ par champ, et une adresse déjà prise se montre
+ * sous le champ courriel plutôt qu'en message général.
+ */
+function serverFieldErrors(error: unknown): Partial<Record<keyof NewMember, string>> {
+  if (!isApiError(error)) return {};
+  const found: Partial<Record<keyof NewMember, string>> = {};
+  for (const name of TEXT_FIELDS) {
+    const reason = error.fieldErrors?.[name];
+    if (reason) found[name] = reason;
+  }
+  if (error.code === ERROR_CODE.emailAlreadyUsed) found.couriel = error.message;
+  return found;
+}
 
 /** Enregistrement d'un membre par le secrétaire général. */
 export default function NewMemberScreen() {
@@ -49,6 +68,7 @@ export default function NewMemberScreen() {
           setCreated(member);
           setForm(EMPTY);
         },
+        onError: (error) => setFieldErrors((current) => ({ ...current, ...serverFieldErrors(error) })),
       }
     );
   };

@@ -1,9 +1,14 @@
 # T0 — Socle de sécurité : ce qui change dans l'application
 
-> **Côté serveur : fait** (back-end 1.5.0). **Côté application : à faire.**
-> Branche à créer : `feat/security-baseline`, à partir de `main`.
-> Taille : moyenne. Ne dépend d'aucune autre tâche, et **toutes les autres en dépendent** :
-> faites-la avant les fiches T1 et suivantes.
+> **Côté serveur : fait** (back-end 1.5.0). **Côté application : fait aussi** (mobile 2.5.0,
+> branche `feat/security-baseline`).
+>
+> **Il reste une seule chose, et elle demande un téléphone : le parcours complet de l'application,
+> connecté, jeton exigé (§5).** Tant que ce parcours n'a pas été fait, le réglage du serveur en
+> ligne n'est pas basculé, et la liste des membres y reste lisible sans jeton.
+>
+> Les parties 2 et 3 décrivent le contrat des erreurs : elles servent de référence à **toutes les
+> fiches suivantes**, qui s'appuient dessus.
 
 ## 1. Pourquoi cette tâche
 
@@ -159,73 +164,32 @@ Codes à traiter autrement qu'en affichant le message : `OPERATION_ALREADY_PROCE
 `FISCAL_YEAR_HAS_ACTIVE_LOANS` (§4.2). `PIN_INVALID` et `ACCOUNT_LOCKED` existent déjà côté
 serveur mais ne servent qu'aux fiches T4 et T7 : ne vous en occupez pas ici.
 
-## 4. Le travail, fichier par fichier
+## 4. Ce qui a été fait dans l'application
 
-### 4.1 `src/api/client.ts` — lire le code au lieu de le fabriquer
+| Fichier | Changement |
+|---|---|
+| `src/api/problemDetail.ts` *(nouveau)* | La classe `ApiError` et la lecture de la réponse d'erreur. Ce module ne dépend de rien, ce qui permet de le vérifier en test. `ApiError` porte désormais `code` (celui du serveur), `params` et `fieldErrors`. |
+| `src/api/problemDetail.test.mjs` *(nouveau)* | Six vérifications : code et paramètres lus, détail champ par champ, repli sur `detail`, code fabriqué quand le serveur n'en donne pas, corps d'un intermédiaire jamais affiché, réponse vide. |
+| `src/api/errorCodes.ts` *(nouveau)* | Les seuls codes qu'un écran compare, nommés une fois pour toutes. On ne recopie pas les 43 : les autres sont simplement affichés. |
+| `src/api/client.ts` | Ne fabrique plus `HTTP_<statut>` comme code : il lit celui du serveur. Nouvelle fonction `isAlreadyProcessed()`. Le corps d'une réponse non conforme (page d'erreur de l'hébergeur) n'est plus montré à l'utilisateur. Le filet pour un serveur antérieur à T0 (`{ success: false }` en 200) est conservé : une APK déjà installée peut encore appeler un ancien déploiement. |
+| `src/lib/queryClient.ts` | Un conflit de validation recharge les listes et affiche un message neutre au lieu d'une erreur. **Correction au passage :** la clé lue était `meta.erreurLocale` alors que `useAction` écrit `meta.localError` — reste du passage des identifiants à l'anglais. Les écrans qui affichent déjà leur erreur en montraient donc une deuxième. |
+| `app/(board)/(tabs)/management.tsx` | Ne cherche plus « non rembours » dans le message : compare `error.code` à `FISCAL_YEAR_HAS_ACTIVE_LOANS`. C'est ce test qui déclenche la question « Ouvrir quand même ? ». |
+| `app/(board)/new-member.tsx` | Un refus du serveur s'affiche sous le champ concerné : `VALIDATION_FAILED` champ par champ, et une adresse déjà prise sous le champ courriel. |
 
-Aujourd'hui, la classe `ApiError` a bien un champ `code`, mais il est toujours rempli avec
-`HTTP_<statut>` :
+Vérifié : `npx tsc --noEmit` et `eslint` sans avertissement, `npm test` à 11 vérifications au vert
+(5 existantes + 6 nouvelles).
 
-```ts
-throw new ApiError(response.status, `HTTP_${response.status}`, extractMessage(responseData, response.status));
-```
-
-À faire :
-
-1. Lire `code` dans le corps de la réponse quand il est présent, et ne retomber sur
-   `HTTP_<statut>` que s'il manque (serveur plus ancien, erreur de passerelle).
-2. Ajouter à `ApiError` un champ `params` (`Record<string, unknown>`) et un champ
-   `fieldErrors` (`Record<string, string> | undefined`, alimenté par `errors`).
-3. `extractMessage` peut être simplifié : `message` puis `detail` suffisent désormais.
-   Gardez le repli sur `defaultMessage(status)` pour les réponses sans corps.
-4. Le bloc qui lève `ECHEC_METIER` sur un `{ success: false }` dans une réponse **200** ne
-   peut plus se déclencher pour une erreur du serveur. Vérifiez qu'aucun écran n'en dépend
-   avant de le retirer.
-
-Gardez les codes maison existants (`RESEAU`, `DELAI_DEPASSE`, `REVEIL`) : ils décrivent des
-problèmes de réseau, pas des réponses du serveur.
-
-### 4.2 `app/(board)/(tabs)/management.tsx` — ne plus reconnaître une erreur à son texte
-
-Ligne 64 :
-
-```ts
-if (!isApiError(error) || !error.message.includes('non rembours')) return;
-```
-
-C'est ce test qui déclenche la question « Ouvrir quand même ? » lorsque le secrétaire
-général ouvre un exercice alors que des emprunts courent. Il doit devenir :
-
-```ts
-if (!isApiError(error) || error.code !== 'FISCAL_YEAR_HAS_ACTIVE_LOANS') return;
-```
-
-> Le message du serveur contient encore les mots « non remboursés », **exprès**, pour que
-> l'application continue de fonctionner tant que ce changement n'est pas fait. Ne comptez
-> pas dessus : ce texte sera reformulé une fois la fiche appliquée.
->
-> Attention à ne pas confondre avec `FISCAL_YEAR_CLOSE_HAS_ACTIVE_LOANS`, qui concerne la
-> **clôture** et n'offre aucun passage en force.
-
-### 4.3 `src/lib/queryClient.ts` — le 409 n'est pas une erreur à afficher
-
-Le gestionnaire actuel ne réessaie pas les réponses 4xx et affiche le message. Pour
-`OPERATION_ALREADY_PROCESSED` et `INVALID_STATUS`, invalidez plutôt la liste concernée et
-affichez un message neutre (« Cette opération vient d'être traitée »).
-
-### 4.4 Les écrans qui envoient un identifiant de membre
-
-Vérifiez que chacun envoie bien l'identifiant du **membre connecté**, lu dans le magasin de
-session, et jamais un identifiant conservé d'un écran précédent : `app/(member)/registration.tsx`,
-`app/(member)/(tabs)/payments.tsx`, `app/(member)/(tabs)/loans.tsx`,
-`app/(member)/(tabs)/requests.tsx`. Un `FORBIDDEN_NOT_OWNER` en essai signale exactement ce
-défaut.
+Rien à changer sur les écrans qui envoient un identifiant de membre : tous le lisent déjà dans le
+magasin de session (`useAuthStore`), jamais dans un écran précédent. Aucun ne peut donc provoquer
+`FORBIDDEN_NOT_OWNER`.
 
 ## 5. L'essai à faire absolument
 
-**C'est la partie la plus importante de la fiche.** Le serveur en ligne n'exige pas encore
-le jeton : la bascule attend que l'application soit vérifiée. Si un écran cesse de marcher
-après la bascule, l'application devient inutilisable pour les vrais membres.
+**C'est tout ce qui reste de cette fiche, et cela demande un téléphone.** Le serveur en ligne
+n'exige pas encore le jeton : la bascule attend ce parcours. Si un écran cesse de marcher après
+la bascule, l'application devient inutilisable pour les vrais membres. Le code est prêt et
+vérifié automatiquement, mais aucune vérification automatique ne remplace un passage réel dans
+chaque écran.
 
 Parcourez l'application entière, connecté, et vérifiez qu'aucun écran ne renvoie 401 ou 403 :
 
@@ -257,14 +221,15 @@ courriel de camarade dans un fichier du dépôt.
 
 ## 6. C'est fini quand
 
-- [ ] `ApiError` porte le `code` du serveur, ses `params` et, le cas échéant, ses `fieldErrors`.
-- [ ] Plus aucun écran ne reconnaît une situation en cherchant des mots dans un message
-      (`management.tsx` corrigé ; `grep -rn "message.includes" src/ app/` ne renvoie rien).
-- [ ] Un 409 `OPERATION_ALREADY_PROCESSED` recharge la liste et n'affiche pas d'erreur alarmante.
-- [ ] Les erreurs de validation s'affichent sous le champ concerné, pas en message global.
-- [ ] **Toute l'application a été parcourue sans aucun 401 ni 403 inattendu**, sur Android et
-      sur la version Windows.
-- [ ] Le workflow `verifier.yml` est vert sur votre branche.
+- [x] `ApiError` porte le `code` du serveur, ses `params` et, le cas échéant, ses `fieldErrors`.
+- [x] Plus aucun écran ne reconnaît une situation en cherchant des mots dans un message
+      (`grep -rn "message.includes" src/ app/` ne renvoie rien).
+- [x] Un conflit de validation recharge les listes et n'affiche pas d'erreur alarmante.
+- [x] Les erreurs de validation s'affichent sous le champ concerné.
+- [x] Types, règles ESLint et tests unitaires au vert.
+- [ ] **Toute l'application parcourue sans aucun 401 ni 403 inattendu**, sur Android et sur la
+      version Windows. *(à faire sur un téléphone — voir §5)*
+- [ ] Le réglage `SECURITY_JWT_REQUIRED` basculé sur le serveur en ligne, une fois le parcours fait.
 
 ## 7. Référence
 
