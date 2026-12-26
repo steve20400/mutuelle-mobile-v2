@@ -21,6 +21,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T0](T0-socle-securite.md) | Jetons obligatoires, contrôle de propriété, verrous, erreurs normalisées | fait (back-end 1.5.0) | fait (mobile 2.5.0) — reste le parcours sur téléphone |
 | [T1](T1-messages-et-langage.md) | Un seul fichier pour tous les textes, et un langage sans jargon | fait (back-end 1.6.0) | **à faire** |
 | [T2](T2-version-anglaise.md) | Application bilingue français / anglais | fait (back-end 1.7.0) | **à faire, après T1** |
+| [T3](T3-themes.md) | Thème ENSPY adouci et choix de l'apparence | *rien à faire* | **à faire** (indépendante) |
 
 ## Règles communes à toutes les fiches
 
