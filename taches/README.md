@@ -28,6 +28,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T7](T7-anti-robot.md) | Anti-robot : limitation, verrouillage, contrôle Cloudflare | fait (back-end 1.12.2) | **à faire** |
 | [T8](T8-notifications.md) | Notifications : centre, sons, rappels | fait (back-end 1.13.0) | **à faire** (la plus grosse) |
 | [T9](T9-courriels.md) | Vérifier son adresse courriel | fait (back-end 1.14.0) | **à faire** (petite) |
+| [T10](T10-mots-de-passe.md) | Changer son mot de passe, et le retrouver quand il est oublié | fait (back-end 1.15.0) | **à faire** (moyenne) |
 
 ## Règles communes à toutes les fiches
 
@@ -41,5 +42,6 @@ la fiche, dites-le plutôt que de deviner.
    public.
 5. **Les compilations tournent sur GitHub Actions**, pas sur votre machine : poussez
    votre branche et lisez les annotations du workflow `verifier.yml`.
-6. Une fonctionnalité n'est finie que lorsqu'elle marche sur **Android et sur la
-   version Windows** (export web dans Electron).
+6. Une fonctionnalité n'est finie que lorsqu'elle marche **sur Android**, vérifiée
+   depuis l'APK. Il n'y a plus de version web ni de version Windows : la mutuelle est
+   une application mobile.
