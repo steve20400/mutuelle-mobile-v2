@@ -29,6 +29,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T8](T8-notifications.md) | Notifications : centre, sons, rappels | fait (back-end 1.13.0) | **à faire** (la plus grosse) |
 | [T9](T9-courriels.md) | Vérifier son adresse courriel | fait (back-end 1.14.0) | **à faire** (petite) |
 | [T10](T10-mots-de-passe.md) | Changer son mot de passe, et le retrouver quand il est oublié | fait (back-end 1.15.0) | **à faire** (moyenne) |
+| [T11](T11-niveaux-de-securite.md) | Trois niveaux de sécurité, et le reçu après chaque opération | fait (back-end 1.17.0, code par courriel encore éteint) | **à faire** (moyenne) |
 
 ## Règles communes à toutes les fiches
 
