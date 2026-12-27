@@ -34,7 +34,7 @@ Deux sortes de messages :
 
 | nom de l'événement | contenu |
 |---|---|
-| `ping` | `ok`, toutes les 30 secondes — c'est ce qui garde la connexion ouverte |
+| `ping` | `ok`, **une fois à l'ouverture** puis toutes les 30 secondes — c'est ce qui garde la connexion ouverte |
 | `refresh` | le JSON ci-dessous |
 
 ### 2.2 La forme de l'événement
@@ -99,7 +99,9 @@ Ce qu'il doit faire :
   connexion ouverte en arrière-plan vide la batterie pour rien ;
 - **se reconnecter** avec un délai croissant : 1, 2, 5, 10, 30 secondes, puis 30 secondes
   jusqu'au retour du réseau. Remettez le délai à 1 seconde dès qu'une connexion réussit ;
-- **ignorer** les `ping` : ils ne servent qu'à garder la connexion ouverte.
+- **ignorer** les `ping` : ils ne servent qu'à garder la connexion ouverte. Le premier arrive
+  **dès l'abonnement** : servez-vous-en pour remettre le délai de reconnexion à 1 seconde, c'est
+  la seule confirmation que la connexion est réellement établie.
 
 Utilisez `AppState` d'React Native pour le premier plan, et la présence du jeton pour la session.
 
