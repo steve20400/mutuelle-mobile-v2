@@ -30,6 +30,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T9](T9-courriels.md) | Vérifier son adresse courriel | fait (back-end 1.14.0) | **à faire** (petite) |
 | [T10](T10-mots-de-passe.md) | Changer son mot de passe, et le retrouver quand il est oublié | fait (back-end 1.15.0) | **à faire** (moyenne) |
 | [T11](T11-niveaux-de-securite.md) | Trois niveaux de sécurité, et le reçu après chaque opération | fait (back-end 1.17.0, code par courriel encore éteint) | **à faire** (moyenne) |
+| [T12](T12-temps-reel.md) | Le temps réel, ciblé : les écrans se mettent à jour seuls | fait (back-end 1.18.0) | **à faire** (l'essentiel du travail) |
 
 ## Règles communes à toutes les fiches
 
