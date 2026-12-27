@@ -27,6 +27,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T6](T6-montants.md) | Bornes des montants et saisie contrôlée | fait (back-end 1.10.0) | **à faire** (indépendante) |
 | [T7](T7-anti-robot.md) | Anti-robot : limitation, verrouillage, contrôle Cloudflare | fait (back-end 1.12.2) | **à faire** |
 | [T8](T8-notifications.md) | Notifications : centre, sons, rappels | fait (back-end 1.13.0) | **à faire** (la plus grosse) |
+| [T9](T9-courriels.md) | Vérifier son adresse courriel | fait (back-end 1.14.0) | **à faire** (petite) |
 
 ## Règles communes à toutes les fiches
 
