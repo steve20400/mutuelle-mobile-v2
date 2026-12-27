@@ -25,6 +25,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T4](T4-code-secret.md) | Le code secret appartient au compte, pas au téléphone | fait (back-end 1.8.0) | **à faire** |
 | [T5](T5-soldes-et-code-avant-operation.md) | Soldes masqués et code secret avant chaque opération d'argent | fait (back-end 1.9.0, réglage désactivé) | **à faire, après T4** |
 | [T6](T6-montants.md) | Bornes des montants et saisie contrôlée | fait (back-end 1.10.0) | **à faire** (indépendante) |
+| [T7](T7-anti-robot.md) | Anti-robot : limitation, verrouillage, contrôle Cloudflare | fait (back-end 1.12.2) | **à faire** |
 
 ## Règles communes à toutes les fiches
 
