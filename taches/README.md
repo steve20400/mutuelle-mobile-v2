@@ -26,6 +26,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T5](T5-soldes-et-code-avant-operation.md) | Soldes masqués et code secret avant chaque opération d'argent | fait (back-end 1.9.0, réglage désactivé) | **à faire, après T4** |
 | [T6](T6-montants.md) | Bornes des montants et saisie contrôlée | fait (back-end 1.10.0) | **à faire** (indépendante) |
 | [T7](T7-anti-robot.md) | Anti-robot : limitation, verrouillage, contrôle Cloudflare | fait (back-end 1.12.2) | **à faire** |
+| [T8](T8-notifications.md) | Notifications : centre, sons, rappels | fait (back-end 1.13.0) | **à faire** (la plus grosse) |
 
 ## Règles communes à toutes les fiches
 
