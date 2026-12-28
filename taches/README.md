@@ -31,6 +31,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T10](T10-mots-de-passe.md) | Changer son mot de passe, et le retrouver quand il est oublié | fait (back-end 1.15.0) | **à faire** (moyenne) |
 | [T11](T11-niveaux-de-securite.md) | Trois niveaux de sécurité, et le reçu après chaque opération | fait (back-end 1.17.0, code par courriel encore éteint) | **à faire** (moyenne) |
 | [T12](T12-temps-reel.md) | Le temps réel, ciblé : les écrans se mettent à jour seuls | fait (back-end 1.18.0) | **à faire** (l'essentiel du travail) |
+| [T13](T13-journal.md) | Le journal : qui a fait quoi | fait (back-end 1.19.0) | **à faire** (moyenne) |
 
 ## Règles communes à toutes les fiches
 
