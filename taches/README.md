@@ -36,6 +36,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T15](T15-annulation-et-motifs.md) | Annuler sa demande, et savoir pourquoi elle est refusée | fait (back-end 1.21.0) | **à faire** (petite) + diagrammes et tests, en groupe |
 | [T17](T17-ecran-android.md) | L'écran Android : boutons du téléphone et applications récentes | sans objet (tâche mobile) | partie A faite, **partie B à faire** |
 | [T18](T18-inscription-par-lien.md) | Inscription par lien : chacun remplit sa propre fiche | fait (back-end 1.22.0) | **à faire** (moyenne) |
+| [T19](T19-moyen-de-paiement.md) | Mobile Money **ou** espèces : le choix, à chaque opération | fait (back-end 1.23.0) | **à faire** (petite) |
 
 ## Règles communes à toutes les fiches
 
