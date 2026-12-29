@@ -26,7 +26,16 @@ n'avait d'autre recours que d'aller demander.
 | `POST /api/versements/{id}/annuler` | tant que le statut est `en_attente` |
 | `POST /api/sorties/{id}/annuler` | tant que le statut est `en_attente_secretaire_general` **ou** `en_attente_tresorier` |
 
-Pas de corps. Les deux renvoient l'opération mise à jour, avec son nouveau statut `annule`.
+Pas de corps. Les deux renvoient une **confirmation**, pas l'opération :
+
+```json
+{ "success": true, "id": "3f2a…", "statut": "annule" }
+```
+
+> L'opération elle-même n'est pas renvoyée, et c'est volontaire : son membre est chargé à la
+> demande et la session de base de données est fermée avant l'écriture de la réponse. La
+> sérialiser échouerait — c'est exactement ce qui est arrivé à la première version de cette route.
+> **Rechargez la liste** après l'annulation ; le flux de la tâche T12 vous y invite de toute façon.
 
 > **Réservées au demandeur — le bureau compris.** Un membre du bureau qui essaie reçoit
 > `FORBIDDEN_NOT_OWNER`. Annuler n'est pas refuser : c'est défaire son propre geste, et le journal
