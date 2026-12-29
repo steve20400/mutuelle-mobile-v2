@@ -35,6 +35,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T14](T14-assistant.md) | L'assistant qui guide dans l'application | fait (back-end 1.20.0, sans clé de fournisseur) | **à faire** (moyenne) |
 | [T15](T15-annulation-et-motifs.md) | Annuler sa demande, et savoir pourquoi elle est refusée | fait (back-end 1.21.0) | **à faire** (petite) + diagrammes et tests, en groupe |
 | [T17](T17-ecran-android.md) | L'écran Android : boutons du téléphone et applications récentes | sans objet (tâche mobile) | partie A faite, **partie B à faire** |
+| [T18](T18-inscription-par-lien.md) | Inscription par lien : chacun remplit sa propre fiche | fait (back-end 1.22.0) | **à faire** (moyenne) |
 
 ## Règles communes à toutes les fiches
 
