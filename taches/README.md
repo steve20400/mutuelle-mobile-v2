@@ -33,6 +33,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T12](T12-temps-reel.md) | Le temps réel, ciblé : les écrans se mettent à jour seuls | fait (back-end 1.18.0) | **à faire** (l'essentiel du travail) |
 | [T13](T13-journal.md) | Le journal : qui a fait quoi | fait (back-end 1.19.0) | **à faire** (moyenne) |
 | [T14](T14-assistant.md) | L'assistant qui guide dans l'application | fait (back-end 1.20.0, sans clé de fournisseur) | **à faire** (moyenne) |
+| [T15](T15-annulation-et-motifs.md) | Annuler sa demande, et savoir pourquoi elle est refusée | fait (back-end 1.21.0) | **à faire** (petite) + diagrammes et tests, en groupe |
 
 ## Règles communes à toutes les fiches
 
