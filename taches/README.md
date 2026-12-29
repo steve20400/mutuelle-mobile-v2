@@ -34,6 +34,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T13](T13-journal.md) | Le journal : qui a fait quoi | fait (back-end 1.19.0) | **à faire** (moyenne) |
 | [T14](T14-assistant.md) | L'assistant qui guide dans l'application | fait (back-end 1.20.0, sans clé de fournisseur) | **à faire** (moyenne) |
 | [T15](T15-annulation-et-motifs.md) | Annuler sa demande, et savoir pourquoi elle est refusée | fait (back-end 1.21.0) | **à faire** (petite) + diagrammes et tests, en groupe |
+| [T17](T17-ecran-android.md) | L'écran Android : boutons du téléphone et applications récentes | sans objet (tâche mobile) | partie A faite, **partie B à faire** |
 
 ## Règles communes à toutes les fiches
 
