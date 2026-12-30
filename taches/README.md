@@ -38,6 +38,7 @@ la fiche, dites-le plutôt que de deviner.
 | [T18](T18-inscription-par-lien.md) | Inscription par lien : chacun remplit sa propre fiche | fait (back-end 1.22.0) | **à faire** (moyenne) |
 | [T19](T19-moyen-de-paiement.md) | Mobile Money **ou** espèces : le choix, à chaque opération | fait (back-end 1.23.0) | **à faire** (petite) |
 | [T20](T20-compte-desactive.md) | Compte désactivé, jamais supprimé | fait (back-end 1.23.0) | **à faire** (petite) |
+| [T16](T16-mobile-money.md) | Payer par Mobile Money — « demande acceptée » n'est pas « payé » | fait (back-end 1.24.0) | **à faire** (moyenne) |
 
 ## Règles communes à toutes les fiches
 
