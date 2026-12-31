@@ -33,6 +33,16 @@ GET /api/parametres/limites
 **Lisez-les, ne les recopiez pas** : si quelqu'un change un chiffre en assemblée, une valeur
 écrite en dur dans l'application deviendrait fausse le jour même.
 
+> **Correction, back-end 1.25.0.** Cette fiche annonçait depuis le début des bornes « réglables par
+> le secrétaire général ». Elles étaient bien en base et bien appliquées, mais `PUT /api/parametres`
+> **ne les recopiait pas** : il fallait toucher la base directement. C'est réparé — les huit bornes
+> se modifient par l'API, un maximum passé sous son minimum est refusé (`AMOUNT_RANGE_INVALID`), et
+> chaque changement va au journal avec l'avant et l'après.
+>
+> Rien ne change pour vous : continuez à **lire** `/api/parametres/limites`. Mais un écran de
+> réglages pour le secrétaire général est désormais possible — à ajouter si le groupe le veut, ce
+> n'est pas exigé par cette fiche.
+
 Le remboursement et la solidarité n'ont pas de maximum fixe : ils sont plafonnés par ce que
 la personne doit réellement, que le serveur seul connaît. De même, un emprunt reste limité à
 l'épargne × le facteur, et un retrait à l'épargne disponible.

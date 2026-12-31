@@ -232,6 +232,50 @@ reste.
 tiré au sort, et que l'application l'affiche au lieu de la constante. Côté application, c'est
 une ligne : lire le champ de la réponse plutôt que `TEMPORARY_PASSWORD`.
 
+## 5 bis. Le mot de passe provisoire vient maintenant du serveur (back-end 1.25.0)
+
+> **À faire avant tout le reste de cette fiche.** C'est court, et tout le reste en dépend.
+
+Aujourd'hui, `app/(board)/new-member.tsx` affiche au secrétaire général la constante
+`TEMPORARY_PASSWORD` de `src/constants/index.ts` — `'MonMot2Passe!'`, le même pour tout le monde,
+**publié dans ce dépôt public**. Tant qu'un nouveau membre ne l'a pas changé, n'importe qui
+connaissant son adresse entre dans son compte.
+
+La réponse de `POST /api/membres` **porte désormais le mot de passe** :
+
+```json
+{ "id": "…", "nom": "…", "motDePasseProvisoire": "k7m2-p4qr-9xtz", "doitChangerMotDePasse": true, … }
+```
+
+### Ce qu'il faut faire
+
+1. Dans `app/(board)/new-member.tsx:82`, remplacez la constante par le champ de la réponse :
+
+```tsx
+<InfoRow label="Mot de passe provisoire" value={created.motDePasseProvisoire} />
+```
+
+2. Dans `app/(member)/activate.tsx:41`, **supprimez la comparaison** avec `TEMPORARY_PASSWORD` :
+   c'est le serveur qui dit, par `doitChangerMotDePasse`, qu'un mot de passe doit être remplacé.
+   Deviner localement redeviendra faux dès le premier mot de passe tiré au sort.
+
+3. Supprimez `TEMPORARY_PASSWORD` de `src/constants/index.ts`. Un mot de passe n'a rien à faire
+   dans le code d'une application distribuée.
+
+### Pourquoi le serveur ne tire pas encore au sort
+
+Le réglage `SECURITY_TEMPORARY_PASSWORD_RANDOM` est **éteint** en production — exprès. Si on
+l'allumait maintenant, l'APK installée afficherait sa constante au secrétaire général, qui
+transmettrait un mot de passe qui n'est plus celui du compte : **plus aucun nouveau membre ne
+pourrait se connecter**.
+
+La réponse porte donc le mot de passe **dans les deux cas** : aujourd'hui c'est la valeur commune,
+demain une valeur tirée au sort. Faites le changement ci-dessus **maintenant** — il fonctionne sous
+les deux réglages — et prévenez Steve quand l'APK est diffusée. Il allumera le réglage, et chaque
+compte aura le sien.
+
+> Ne codez donc aucun test sur la valeur `'MonMot2Passe!'` : elle est destinée à disparaître.
+
 ## 6. C'est fini quand
 
 - [ ] un membre qui a oublié son mot de passe le retrouve seul, sans passer par le secrétariat ;
@@ -245,6 +289,9 @@ une ligne : lire le champ de la réponse plutôt que `TEMPORARY_PASSWORD`.
 - [ ] un compte créé ou réinitialisé ouvre l'écran de changement dès la connexion ;
 - [ ] le secrétaire général peut donner un mot de passe provisoire à un membre sans adresse
       confirmée, et le lui lire sans se tromper de caractère.
+- [ ] l'écran de création de membre affiche le mot de passe **reçu du serveur**, et la constante
+      `TEMPORARY_PASSWORD` n'existe plus nulle part dans le code ;
+- [ ] `activate.tsx` ne compare plus rien localement : c'est `doitChangerMotDePasse` qui décide.
 
 ## 7. Pour essayer sans le serveur du groupe
 
