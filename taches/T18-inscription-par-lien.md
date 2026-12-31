@@ -1,7 +1,7 @@
 # T18 — Inscription par lien : chacun remplit sa propre fiche
 
 > **Côté serveur : fait** (back-end 1.22.0). **Côté application : à faire.**
-> Branche : `feat/invitation-inscription`, à partir de `main`.
+> Branche : **`equipe/djomo-nouayou`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : moyenne — deux écrans dans l'espace du bureau. **Le formulaire que remplit la personne
 > invitée est une page web servie par le serveur : il n'y a rien à construire pour lui.**
 

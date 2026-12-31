@@ -2,7 +2,7 @@
 
 > **Côté serveur : fait** (back-end 1.9.0, en production, **réglage encore désactivé**).
 > **Côté application : à faire.**
-> Branche à créer : `feat/balance-privacy`, à partir de `main`.
+> Branche : `feat/balance-privacy`, à partir de `main` — tâche du chef de groupe.
 > Taille : petite — mais elle **dépend entièrement de [T4](T4-code-secret.md)**, qui doit
 > être faite et vérifiée d'abord.
 

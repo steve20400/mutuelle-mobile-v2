@@ -1,7 +1,7 @@
 # T1 — Un seul fichier pour tous les textes, et un langage sans jargon
 
 > **Côté serveur : fait** (back-end 1.6.0). **Côté application : à faire.**
-> Branche à créer : `feat/user-feedback`, à partir de `main`.
+> Branche : `feat/user-feedback`, à partir de `main` — tâche du chef de groupe.
 > Taille : moyenne, mais étalée : **environ 390 textes dans 34 fichiers**. C'est répétitif
 > plus que difficile, et ça se fait écran par écran.
 > Dépend de **[T0](T0-socle-securite.md)**, qui est faite : `ApiError` porte déjà le `code`

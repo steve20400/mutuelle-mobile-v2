@@ -1,7 +1,7 @@
 # T4 — Le code secret appartient au compte, pas au téléphone
 
 > **Côté serveur : fait** (back-end 1.8.0, en production). **Côté application : à faire.**
-> Branche à créer : `feat/account-pin`, à partir de `main`.
+> Branche : `feat/account-pin`, à partir de `main` — tâche du chef de groupe.
 > Taille : moyenne. Dépend de **[T0](T0-socle-securite.md)**, qui est faite.
 
 ## 1. Ce qui ne va pas aujourd'hui

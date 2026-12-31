@@ -1,7 +1,7 @@
 # T15 — Annuler sa demande, et savoir pourquoi elle est refusée
 
 > **Côté serveur : fait** (back-end 1.21.0). **Côté application : à faire.**
-> Branche : `feat/workflows-and-tests`, à partir de `main`.
+> Branche : **`equipe/meli-kuete`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : petite côté écrans. **Mais la tâche T15 est plus large que cela** : elle comprend aussi
 > les diagrammes et la campagne de tests, qui sont du travail de groupe (§ 5).
 >

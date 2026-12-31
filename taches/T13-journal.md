@@ -1,7 +1,7 @@
 # T13 — Le journal : qui a fait quoi
 
 > **Côté serveur : fait** (back-end 1.19.0). **Côté application : à faire.**
-> Branche : `feat/audit-log`, à partir de `main`.
+> Branche : **`equipe/kenne-diha`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : moyenne. Deux écrans, dont un très simple.
 
 ## 1. Pourquoi

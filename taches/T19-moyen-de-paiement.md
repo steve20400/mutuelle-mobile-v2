@@ -1,7 +1,7 @@
 # T19 — Mobile Money **ou** espèces : le choix, à chaque opération
 
 > **Côté serveur : fait** (back-end 1.23.0). **Côté application : à faire.**
-> Branche : `feat/moyen-paiement`, à partir de `main`.
+> Branche : **`equipe/doutse-ouandji`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : petite — un choix à ajouter sur les écrans de demande, et une mention dans les listes.
 > **Rien ne casse** : une version de l'application qui n'envoie pas le choix continue de marcher.
 

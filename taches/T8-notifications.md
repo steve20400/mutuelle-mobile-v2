@@ -1,7 +1,7 @@
 # T8 — Notifications : centre, sons, rappels
 
 > **Côté serveur : fait** (back-end 1.13.0, en production). **Côté application : à faire.**
-> Branche à créer : `feat/notifications`, à partir de `main`.
+> Branche : `feat/notifications`, à partir de `main` — tâche du chef de groupe.
 > Taille : grande — c'est la plus grosse des fiches côté application.
 > Gagne à passer après [T1](T1-messages-et-langage.md) et [T2](T2-version-anglaise.md).
 

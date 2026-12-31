@@ -2,7 +2,7 @@
 
 > **Côté serveur : fait** (back-end 1.14.0, **en production et prouvé de bout en bout** le
 > 27/12 : code envoyé par Brevo, reçu, saisi, adresse confirmée).
-> **Côté application : à faire.** Branche : `feat/email-service`, à partir de `main`.
+> **Côté application : à faire.** Branche : **`equipe/atagoud-daniella`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : petite — deux écrans. L'essentiel du travail était côté serveur.
 
 ## 1. Pourquoi on vérifie les adresses

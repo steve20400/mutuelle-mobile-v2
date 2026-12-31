@@ -1,7 +1,7 @@
 # T6 — Bornes des montants et saisie contrôlée
 
 > **Côté serveur : fait** (back-end 1.10.0, en production). **Côté application : à faire.**
-> Branche à créer : `feat/amount-limits`, à partir de `main`.
+> Branche : **`equipe/fonkwa-hermann`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : petite. Indépendante des autres, mais elle gagne à passer après
 > [T1](T1-messages-et-langage.md) (les messages viennent du catalogue).
 

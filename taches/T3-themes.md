@@ -1,7 +1,7 @@
 # T3 — Thème ENSPY adouci et choix de l'apparence
 
 > **Tâche entièrement dans l'application : il n'y a rien à faire côté serveur.**
-> Branche à créer : `feat/theme-switcher`, à partir de `main`.
+> Branche : **`equipe/julio-tagne`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : moyenne, mécanique. Ne dépend d'aucune autre fiche et aucune ne l'attend :
 > elle peut se faire en parallèle de T1 et T2.
 

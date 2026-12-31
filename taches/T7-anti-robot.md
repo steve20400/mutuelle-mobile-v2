@@ -2,7 +2,7 @@
 
 > **Côté serveur : fait** (back-end 1.12.2, en production et vérifié).
 > **Côté application : à faire** — c'est surtout de l'affichage.
-> Branche à créer : `feat/anti-bot`, à partir de `main`.
+> Branche : **`equipe/megnijio-lea`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : petite. Dépend de [T1](T1-messages-et-langage.md) pour les messages.
 
 ## 1. Ce que le serveur fait déjà

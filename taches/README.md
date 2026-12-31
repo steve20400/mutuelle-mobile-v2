@@ -42,7 +42,12 @@ la fiche, dites-le plutôt que de deviner.
 
 ## Règles communes à toutes les fiches
 
-1. **Une branche par tâche**, nommée dans la fiche. On part de `main` à jour.
+1. **Chacun travaille sur la branche à son nom** — `equipe/<nom-prenom>`, elle existe déjà et
+   la fiche la rappelle. **Remettez-la d'abord sur `main`** :
+   `git fetch origin && git reset --hard origin/main`. Ces branches datent de la phase 1 et
+   l'application a été réécrite depuis : sans cela vous modifieriez du code qui n'existe plus.
+   Les fusions vers `main` sont faites par le chef de groupe. Ses propres tâches, elles, suivent
+   le format `feat/<sujet>` indiqué dans leurs fiches.
 2. **Les identifiants en anglais** pour tout ce que nous écrivons : variables,
    fonctions, fichiers, clés. Restent en français les routes, les champs JSON du
    serveur et les textes affichés à l'utilisateur.

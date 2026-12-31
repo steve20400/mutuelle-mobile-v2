@@ -1,7 +1,7 @@
 # T2 — Application bilingue français / anglais
 
 > **Côté serveur : fait** (back-end 1.7.0). **Côté application : à faire.**
-> Branche à créer : `feat/english-version`, à partir de `main`.
+> Branche : `feat/english-version`, à partir de `main` — tâche du chef de groupe.
 > Taille : la plus grosse des fiches, mais sans difficulté : c'est de la traduction et de
 > la relecture. **Faire [T1](T1-messages-et-langage.md) d'abord** — sans le fichier unique
 > de textes, cette tâche est impossible ; avec lui, elle revient à en écrire un second.

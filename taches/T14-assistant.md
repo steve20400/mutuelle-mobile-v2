@@ -3,7 +3,7 @@
 > **Côté serveur : fait** (back-end 1.20.0), **mais sans clé de fournisseur** : l'assistant sert
 > pour l'instant son message de repli. C'est volontaire — vous pouvez écrire et essayer tout
 > l'écran sans attendre qu'un compte Google soit créé (§ 6).
-> **Côté application : à faire.** Branche : `feat/assistant`, à partir de `main`.
+> **Côté application : à faire.** Branche : **`equipe/tadonkeng-coretta`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : moyenne. Un bouton, un écran de discussion.
 
 ## 1. Ce qu'on veut

@@ -1,7 +1,7 @@
 # T10 — Changer son mot de passe, et le retrouver quand il est oublié
 
 > **Côté serveur : fait** (back-end 1.15.0). **Côté application : à faire.**
-> Branche : `feat/password-flows`, à partir de `main`.
+> Branche : `feat/password-flows`, à partir de `main` — tâche du chef de groupe.
 > Taille : moyenne — quatre écrans, plus **une modification du client HTTP** qui concerne
 > toute l'application (§ 4). Commencez par celle-là : sans elle, les membres se retrouveront
 > coincés sur un écran qui boucle.

@@ -3,7 +3,7 @@
 > **Tâche entièrement mobile** : il n'y a rien à faire côté serveur.
 > **Partie A : déjà faite** (version 2.4.1, les deux présentations). Il reste le contrôle à la
 > main sur un téléphone.
-> **Partie B : à faire.** Branche : `fix/android-system-ui`, à partir de `main`.
+> **Partie B : à faire.** Branche : **`equipe/teme-israel`**, la vôtre. Remettez-la d'abord sur `main` (`git fetch origin && git reset --hard origin/main`) : elle date de la phase 1 et l'application a été réécrite depuis.
 > Taille : petite, mais elle demande un **rebuild de l'APK** (plugin de configuration natif).
 
 ## 1. Partie A — les onglets au-dessus des boutons d'Android : fait, à vérifier
