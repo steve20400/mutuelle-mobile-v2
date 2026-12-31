@@ -3,9 +3,6 @@ export const APP_NAME = 'Mutuelle ENSPY';
 /** Délai maximal d'une requête : l'hébergement gratuit met jusqu'à une minute à se réveiller. */
 export const REQUEST_TIMEOUT_MS = 60_000;
 
-/** Mot de passe donné par le back-end à tout membre créé par le secrétaire général. */
-export const TEMPORARY_PASSWORD = 'MonMot2Passe!';
-
 export const SECURE_STORE_KEYS = {
   ACCESS_TOKEN: 'mutuelle_access_token',
   REFRESH_TOKEN: 'mutuelle_refresh_token',

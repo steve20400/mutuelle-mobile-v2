@@ -7,7 +7,7 @@ import { api } from '@/src/api/services';
 import { describeError, isApiError } from '@/src/api/client';
 import { ERROR_CODE } from '@/src/api/errorCodes';
 import type { Member, NewMember } from '@/src/api/types';
-import { COLORS, TEMPORARY_PASSWORD } from '@/src/constants';
+import { COLORS } from '@/src/constants';
 import { useAction } from '@/src/hooks/useData';
 import { usePositionTitle } from '@/src/store/authStore';
 import { fullName } from '@/src/utils/labels';
@@ -76,10 +76,10 @@ export default function NewMemberScreen() {
   if (created) {
     return (
       <Page title="Membre enregistré" goBack>
-        <Callout tone="success" title={fullName(created)} text="Le compte est créé. Transmettez ces identifiants au membre : il choisira son propre mot de passe à la première connexion." />
+        <Callout tone="success" title={fullName(created)} text="Le compte est créé. Notez le mot de passe provisoire maintenant : il n'est affiché qu'une fois, et le membre choisira le sien à la première connexion." />
         <Card style={{ gap: 0 }}>
           <InfoRow label="Identifiant (courriel)" value={created.couriel} />
-          <InfoRow label="Mot de passe provisoire" value={TEMPORARY_PASSWORD} />
+          <InfoRow label="Mot de passe provisoire" value={created.motDePasseProvisoire ?? "— demandez-le au chef de groupe"} />
           <InfoRow label="Inscription" value={created.inscriptionPayee ? 'Déjà payée' : 'À payer à la première connexion'} />
         </Card>
         <Button label="Voir sa fiche" onPress={() => router.replace(memberProfile(created.id))} />

@@ -29,6 +29,16 @@ export interface Member {
   dette: number;
   /** « a jour » ou autre état calculé par le back-end. */
   etat: string;
+  /**
+   * Le serveur demande de remplacer le mot de passe (tâche T10) : compte créé, ou mot de passe
+   * réinitialisé par le secrétaire général. C'est lui qui décide, jamais l'application.
+   */
+  doitChangerMotDePasse?: boolean;
+  /**
+   * Mot de passe provisoire, présent <b>uniquement</b> sur la réponse de la création d'un membre,
+   * et rendu une seule fois. Le secrétaire général le transmet ; rien ne le conserve.
+   */
+  motDePasseProvisoire?: string | null;
   dateCreation: string | null;
   dateDerniereConnexion: string | null;
 }
