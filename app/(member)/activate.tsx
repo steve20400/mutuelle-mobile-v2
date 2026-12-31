@@ -6,7 +6,6 @@ import { Button, Input } from '@/src/components/ui';
 import { Page, Callout, Section } from '@/src/components/kit';
 import { api } from '@/src/api/services';
 import { describeError } from '@/src/api/client';
-import { TEMPORARY_PASSWORD } from '@/src/constants';
 import { useSignOut } from '@/src/hooks/useAuth';
 import { homeRouteFor, useAuthStore } from '@/src/store/authStore';
 import { fullName } from '@/src/utils/labels';
@@ -37,10 +36,11 @@ export default function ActivateAccount() {
 
   const approve = () => {
     const nextErrors: typeof fieldErrors = {};
+    // Le mot de passe provisoire n'est plus comparé ici : il était écrit en dur dans
+    // l'application, et il est désormais tiré au sort par le serveur — une comparaison locale
+    // redeviendrait fausse au premier compte créé. Le serveur refuse de lui-même un mot de passe
+    // identique à l'actuel (PASSWORD_SAME_AS_OLD), et son message s'affiche sous le champ.
     if (passwordInput.length < 8) nextErrors.password = 'Au moins 8 caractères.';
-    else if (passwordInput === TEMPORARY_PASSWORD) {
-      nextErrors.password = 'Choisissez un mot de passe différent du mot de passe provisoire.';
-    }
     if (confirmation !== passwordInput) nextErrors.confirmation = 'Les deux saisies ne correspondent pas.';
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length === 0) activation.mutate(passwordInput);
