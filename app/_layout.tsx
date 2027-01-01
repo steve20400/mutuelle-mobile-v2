@@ -14,12 +14,14 @@ import { NetworkBanner } from '@/src/components/common/NetworkBanner';
 import { AnimatedSplash } from '@/src/components/common/AnimatedSplash';
 import { LockScreen } from '@/src/components/common/LockScreen';
 import { useAppLock } from '@/src/hooks/useAppLock';
+import { useScreenProtection } from '@/src/hooks/useScreenProtection';
 import { loadServerSetting, primeServerWakeUp } from '@/src/api/client';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
   useAppLock();
+  useScreenProtection();
   const initialize = useAuthStore((s) => s.initialize);
   const locked = useAuthStore((s) => s.isLocked && s.isAuthenticated);
   const [loan, setReady] = useState(false);

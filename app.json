@@ -40,7 +40,8 @@
         }
       ],
       "expo-secure-store",
-      "./plugins/withCleartextTraffic.js"
+      "./plugins/withCleartextTraffic.js",
+      "./plugins/withRecentsProtection.js"
     ],
     "experiments": {
       "typedRoutes": false,

@@ -10,6 +10,8 @@ export const SECURE_STORE_KEYS = {
   PIN: 'mutuelle_pin',
   /** Adresse du serveur choisie dans l'écran de connexion (absente : adresses des fichiers .env). */
   SERVER_URL: 'mutuelle_server_url',
+  /** Protection renforcée (FLAG_SECURE) : vignette noire sur Android 12 et moins, bloque les captures. */
+  ENHANCED_SCREEN_PROTECTION: 'mutuelle_enhanced_screen_protection',
 } as const;
 
 export const PIN_LENGTH = 4;

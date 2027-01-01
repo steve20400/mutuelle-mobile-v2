@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Switch, Text, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import Constants from 'expo-constants';
@@ -8,7 +8,12 @@ import { Page, Callout, InfoRow, Section } from '@/src/components/kit';
 import { api } from '@/src/api/services';
 import { activeServerUrl, describeError } from '@/src/api/client';
 import { clearPIN } from '@/src/hooks/usePIN';
+import {
+  loadScreenProtectionSetting,
+  saveScreenProtectionSetting,
+} from '@/src/hooks/useScreenProtection';
 import { useSignOut } from '@/src/hooks/useAuth';
+import { COLORS } from '@/src/constants';
 import { roleOf, useAuthStore } from '@/src/store/authStore';
 import { useToast } from '@/src/store/toastStore';
 import { askConfirmation } from '@/src/utils/confirm';
@@ -71,6 +76,7 @@ export default function MyAccount() {
       )}
 
       <Section title="Sécurité sur ce téléphone">
+        <ScreenProtectionToggle />
         <View style={{ gap: 10 }}>
           <Button label="Verrouiller maintenant" variant="secondary" onPress={lock} />
           <Button label="Changer le code PIN" variant="secondary" onPress={changePin} />
@@ -85,6 +91,58 @@ export default function MyAccount() {
         </Card>
       </Section>
     </Page>
+  );
+}
+
+function ScreenProtectionToggle() {
+  const toast = useToast();
+  const [enabled, setEnabled] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void loadScreenProtectionSetting()
+      .then((value) => {
+        if (active) setEnabled(value);
+      })
+      .finally(() => {
+        if (active) setReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggle = async (next: boolean) => {
+    setEnabled(next);
+    await saveScreenProtectionSetting(next);
+    toast.success(
+      next
+        ? 'Protection renforcée activée.'
+        : 'Protection renforcée désactivée. Les captures d’écran sont à nouveau possibles.',
+    );
+  };
+
+  return (
+    <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text style={{ fontSize: 15, fontWeight: '600', color: COLORS.gray[900] }}>
+          Protection renforcée
+        </Text>
+        <Text style={{ fontSize: 13, lineHeight: 18, color: COLORS.gray[600] }}>
+          Rend la vignette des applications récentes noire sur Android 12 et moins. Si vous
+          l’activez, vous ne pourrez plus faire de captures ni d’enregistrements d’écran.
+        </Text>
+      </View>
+      <Switch
+        value={enabled}
+        disabled={!ready}
+        onValueChange={toggle}
+        trackColor={{ false: COLORS.gray[300], true: COLORS.primary }}
+        thumbColor={COLORS.white}
+        accessibilityLabel="Activer la protection renforcée"
+      />
+    </Card>
   );
 }
 
